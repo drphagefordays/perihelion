@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
-  "today": "2026-12-16",
+  "today": "2026-12-22",
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-16",
-    "fingerprint": "1d2aceb1",
+    "as_of": "2026-12-22",
+    "fingerprint": "7bc42e7f",
     "rating_mean": 3.8
   },
   "data_gaps": {
@@ -23,20 +23,19 @@
         ]
       },
       {
-        "id": "ann-leckie-by-a-whisker",
-        "title": "By a Whisker",
-        "author": "Ann Leckie",
-        "match_score": 80,
-        "missing": [
-          "pages",
-          "cover"
-        ]
-      },
-      {
         "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
         "title": "Once Upon a Time on the Moon",
         "author": "Ian McDonald",
         "match_score": 80,
+        "missing": [
+          "cover"
+        ]
+      },
+      {
+        "id": "ann-leckie-by-a-whisker",
+        "title": "Little Truths",
+        "author": "Ann Leckie",
+        "match_score": 78,
         "missing": [
           "cover"
         ]
@@ -184,13 +183,12 @@
         ]
       },
       {
-        "id": "cory-doctorow-unauthorized-bread-gn",
-        "title": "Unauthorized Bread: A Radicalized Graphic Novel",
-        "author": "Cory Doctorow",
-        "match_score": 69,
+        "id": "paolo-bacigalupi-dracchus-rising",
+        "title": "Dracchus Rising",
+        "author": "Paolo Bacigalupi",
+        "match_score": 64,
         "missing": [
-          "pages",
-          "isbn"
+          "cover"
         ]
       },
       {
@@ -209,16 +207,6 @@
         "match_score": 63,
         "missing": [
           "cover"
-        ]
-      },
-      {
-        "id": "ken-liu-what-birds-have-vanished",
-        "title": "What Birds Have Vanished",
-        "author": "Ken Liu",
-        "match_score": 62,
-        "missing": [
-          "pages",
-          "isbn"
         ]
       },
       {
@@ -248,6 +236,15 @@
         "missing": [
           "pages",
           "isbn"
+        ]
+      },
+      {
+        "id": "jeff-vandermeer-abdication",
+        "title": "Abdication",
+        "author": "Jeff VanderMeer",
+        "match_score": 58,
+        "missing": [
+          "cover"
         ]
       },
       {
@@ -596,35 +593,25 @@
       }
     ],
     "counts": {
-      "pages": 29,
-      "isbn": 25,
+      "pages": 26,
+      "isbn": 23,
       "synopsis": 0,
       "tags": 0,
-      "cover": 11,
+      "cover": 13,
       "author_aliases": 28,
       "author_wikidata": 28
     }
   },
   "look_for": {
-    "week": "2026-W51",
-    "seed": "brief:2026-W51",
+    "week": "2026-W52",
+    "seed": "brief:2026-W52",
     "method": "thompson",
     "bits": "triage-ordinal-probit",
     "subgenres": [
       {
-        "tag": "space-opera",
-        "label": "Grand Space Opera",
-        "draw": 0.2355,
-        "p_like": 0.5769,
-        "utility": 0.1227,
-        "utility_sd": 0.3905,
-        "bits": 0.0759,
-        "catalogue_books": 30
-      },
-      {
         "tag": "hard-sf",
         "label": "Hard Science Fiction",
-        "draw": 0.1699,
+        "draw": 0.6963,
         "p_like": 0.5879,
         "utility": 0.1477,
         "utility_sd": 0.3905,
@@ -632,89 +619,29 @@
         "catalogue_books": 28
       },
       {
-        "tag": "near-future-tech",
-        "label": "Near-Future Tech & Society",
-        "draw": 0.0469,
+        "tag": "climate-sf",
+        "label": "Climate & Ecological SF",
+        "draw": 0.4919,
+        "p_like": 0.499,
+        "utility": -0.0523,
+        "utility_sd": 0.3905,
+        "bits": 0.0758,
+        "catalogue_books": 10
+      },
+      {
+        "tag": "science-fantasy",
+        "label": "Science Fantasy & Mythic SF",
+        "draw": 0.4865,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 12
-      },
-      {
-        "tag": "cyberpunk-noir",
-        "label": "Cyberpunk & Orbital Noir",
-        "draw": 0.0411,
-        "p_like": 0.5259,
-        "utility": 0.0077,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 2
-      },
-      {
-        "tag": "alien-biology-uplift",
-        "label": "Alien Biology & Uplift",
-        "draw": 0.0282,
-        "p_like": 0.5102,
-        "utility": -0.0273,
-        "utility_sd": 0.3905,
-        "bits": 0.0759,
-        "catalogue_books": 15
-      },
-      {
-        "tag": "political-imperial-sf",
-        "label": "Political & Imperial SF",
-        "draw": -0.0546,
-        "p_like": 0.5326,
-        "utility": 0.0227,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 14
-      },
-      {
-        "tag": "cozy-humanist-sf",
-        "label": "Humanist & Cozy SF",
-        "draw": -0.0623,
-        "p_like": 0.4878,
-        "utility": -0.0773,
-        "utility_sd": 0.3905,
-        "bits": 0.0757,
-        "catalogue_books": 5
-      },
-      {
-        "tag": "temporal-paradox",
-        "label": "Time-Slip & Temporal Paradox",
-        "draw": -0.0715,
-        "p_like": 0.5326,
-        "utility": 0.0227,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 2
-      },
-      {
-        "tag": "speculative-history",
-        "label": "Speculative History & Ideas",
-        "draw": -0.0779,
-        "p_like": 0.4654,
-        "utility": -0.1273,
-        "utility_sd": 0.3905,
-        "bits": 0.0754,
-        "catalogue_books": 10
-      },
-      {
-        "tag": "weird-slipstream",
-        "label": "New Weird & Slipstream",
-        "draw": -0.1544,
-        "p_like": 0.5259,
-        "utility": 0.0077,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 5
+        "catalogue_books": 3
       },
       {
         "tag": "solarpunk-futures",
         "label": "Solarpunk & Regenerative SF",
-        "draw": -0.1578,
+        "draw": 0.4144,
         "p_like": 0.5259,
         "utility": 0.0077,
         "utility_sd": 0.3905,
@@ -724,7 +651,7 @@
       {
         "tag": "post-human-ai",
         "label": "Post-Human & AI Minds",
-        "draw": -0.1918,
+        "draw": 0.406,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
@@ -732,9 +659,39 @@
         "catalogue_books": 16
       },
       {
+        "tag": "biopunk-ecology",
+        "label": "Biopunk & Bio-Architecture",
+        "draw": 0.3603,
+        "p_like": 0.5259,
+        "utility": 0.0077,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 4
+      },
+      {
+        "tag": "temporal-paradox",
+        "label": "Time-Slip & Temporal Paradox",
+        "draw": 0.3595,
+        "p_like": 0.5326,
+        "utility": 0.0227,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 2
+      },
+      {
+        "tag": "speculative-history",
+        "label": "Speculative History & Ideas",
+        "draw": 0.3533,
+        "p_like": 0.4654,
+        "utility": -0.1273,
+        "utility_sd": 0.3905,
+        "bits": 0.0754,
+        "catalogue_books": 11
+      },
+      {
         "tag": "first-contact",
         "label": "First Contact",
-        "draw": -0.2605,
+        "draw": 0.3503,
         "p_like": 0.5437,
         "utility": 0.0477,
         "utility_sd": 0.3905,
@@ -742,226 +699,182 @@
         "catalogue_books": 18
       },
       {
-        "tag": "climate-sf",
-        "label": "Climate & Ecological SF",
-        "draw": -0.3143,
-        "p_like": 0.499,
-        "utility": -0.0523,
-        "utility_sd": 0.3905,
-        "bits": 0.0758,
-        "catalogue_books": 9
-      },
-      {
-        "tag": "biopunk-ecology",
-        "label": "Biopunk & Bio-Architecture",
-        "draw": -0.352,
+        "tag": "weird-slipstream",
+        "label": "New Weird & Slipstream",
+        "draw": 0.3369,
         "p_like": 0.5259,
         "utility": 0.0077,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 3
+        "catalogue_books": 6
       },
       {
-        "tag": "science-fantasy",
-        "label": "Science Fantasy & Mythic SF",
-        "draw": -0.5426,
-        "p_like": 0.5214,
-        "utility": -0.0023,
+        "tag": "political-imperial-sf",
+        "label": "Political & Imperial SF",
+        "draw": 0.2484,
+        "p_like": 0.5326,
+        "utility": 0.0227,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 15
+      },
+      {
+        "tag": "cyberpunk-noir",
+        "label": "Cyberpunk & Orbital Noir",
+        "draw": 0.2449,
+        "p_like": 0.5259,
+        "utility": 0.0077,
         "utility_sd": 0.3905,
         "bits": 0.076,
         "catalogue_books": 2
       },
       {
+        "tag": "space-opera",
+        "label": "Grand Space Opera",
+        "draw": 0.2372,
+        "p_like": 0.5769,
+        "utility": 0.1227,
+        "utility_sd": 0.3905,
+        "bits": 0.0759,
+        "catalogue_books": 30
+      },
+      {
+        "tag": "near-future-tech",
+        "label": "Near-Future Tech & Society",
+        "draw": 0.0597,
+        "p_like": 0.5214,
+        "utility": -0.0023,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 13
+      },
+      {
         "tag": "cosmology",
         "label": "Deep-Time Cosmology",
-        "draw": -0.5489,
+        "draw": 0.001,
         "p_like": 0.499,
         "utility": -0.0523,
         "utility_sd": 0.3905,
         "bits": 0.0758,
         "catalogue_books": 8
+      },
+      {
+        "tag": "cozy-humanist-sf",
+        "label": "Humanist & Cozy SF",
+        "draw": -0.2051,
+        "p_like": 0.4878,
+        "utility": -0.0773,
+        "utility_sd": 0.3905,
+        "bits": 0.0757,
+        "catalogue_books": 5
+      },
+      {
+        "tag": "alien-biology-uplift",
+        "label": "Alien Biology & Uplift",
+        "draw": -0.2723,
+        "p_like": 0.5102,
+        "utility": -0.0273,
+        "utility_sd": 0.3905,
+        "bits": 0.0759,
+        "catalogue_books": 15
       }
     ],
     "authors": [
       {
-        "id": "peter-f-hamilton",
-        "name": "Peter F. Hamilton",
+        "id": "neal-stephenson",
+        "name": "Neal Stephenson",
         "tier": "core",
-        "draw": 1.756,
-        "p_like": 0.7771,
-        "utility": 0.8093,
-        "utility_sd": 0.794,
-        "bits": 0.2178,
-        "tracked_books": 4
-      },
-      {
-        "id": "james-s-a-corey",
-        "name": "James S. A. Corey",
-        "tier": "core",
-        "draw": 1.5455,
-        "p_like": 0.7916,
-        "utility": 0.8992,
-        "utility_sd": 0.8521,
-        "bits": 0.2348,
-        "tracked_books": 2
-      },
-      {
-        "id": "john-scalzi",
-        "name": "John Scalzi",
-        "tier": "core",
-        "draw": 1.4682,
-        "p_like": 0.7225,
-        "utility": 0.5746,
-        "utility_sd": 0.6929,
-        "bits": 0.1887,
+        "draw": 1.2665,
+        "p_like": 0.6999,
+        "utility": 0.5354,
+        "utility_sd": 0.7795,
+        "bits": 0.2274,
         "tracked_books": 1
       },
       {
-        "id": "emily-tesh",
-        "name": "Emily Tesh",
+        "id": "kim-stanley-robinson",
+        "name": "Kim Stanley Robinson",
         "tier": "core",
-        "draw": 1.3689,
-        "p_like": 0.7328,
-        "utility": 0.6153,
-        "utility_sd": 0.712,
-        "bits": 0.1949,
-        "tracked_books": 0
-      },
-      {
-        "id": "ian-mcdonald",
-        "name": "Ian McDonald",
-        "tier": "core",
-        "draw": 1.2909,
-        "p_like": 0.7214,
-        "utility": 0.5995,
-        "utility_sd": 0.7644,
+        "draw": 1.2286,
+        "p_like": 0.7272,
+        "utility": 0.6199,
+        "utility_sd": 0.767,
         "bits": 0.2179,
         "tracked_books": 1
       },
       {
-        "id": "adrian-tchaikovsky",
-        "name": "Adrian Tchaikovsky",
+        "id": "peter-f-hamilton",
+        "name": "Peter F. Hamilton",
         "tier": "core",
-        "draw": 1.2587,
-        "p_like": 0.7628,
-        "utility": 0.7917,
-        "utility_sd": 0.8631,
-        "bits": 0.2474,
-        "tracked_books": 9
+        "draw": 1.1716,
+        "p_like": 0.7773,
+        "utility": 0.8093,
+        "utility_sd": 0.7927,
+        "bits": 0.2172,
+        "tracked_books": 4
       },
       {
-        "id": "neal-stephenson",
-        "name": "Neal Stephenson",
+        "id": "andy-weir",
+        "name": "Andy Weir",
         "tier": "core",
-        "draw": 1.2331,
-        "p_like": 0.7,
-        "utility": 0.5354,
-        "utility_sd": 0.7783,
-        "bits": 0.2269,
+        "draw": 1.0849,
+        "p_like": 0.7729,
+        "utility": 0.7521,
+        "utility_sd": 0.7133,
+        "bits": 0.1882,
+        "tracked_books": 0
+      },
+      {
+        "id": "alastair-reynolds",
+        "name": "Alastair Reynolds",
+        "tier": "core",
+        "draw": 1.0819,
+        "p_like": 0.7716,
+        "utility": 0.7933,
+        "utility_sd": 0.8027,
+        "bits": 0.2225,
         "tracked_books": 1
       },
       {
-        "id": "ann-leckie",
-        "name": "Ann Leckie",
+        "id": "ted-chiang",
+        "name": "Ted Chiang",
+        "tier": "watchlist",
+        "draw": 0.9609,
+        "p_like": 0.6556,
+        "utility": 0.3783,
+        "utility_sd": 0.7096,
+        "bits": 0.203,
+        "tracked_books": 0
+      },
+      {
+        "id": "stephen-baxter",
+        "name": "Stephen Baxter",
         "tier": "core",
-        "draw": 1.2188,
-        "p_like": 0.7526,
-        "utility": 0.6856,
-        "utility_sd": 0.7217,
-        "bits": 0.1954,
+        "draw": 0.9443,
+        "p_like": 0.7742,
+        "utility": 0.802,
+        "utility_sd": 0.8008,
+        "bits": 0.2211,
+        "tracked_books": 1
+      },
+      {
+        "id": "derek-kunsken",
+        "name": "Derek Künsken",
+        "tier": "watchlist",
+        "draw": 0.883,
+        "p_like": 0.7214,
+        "utility": 0.5883,
+        "utility_sd": 0.7364,
+        "bits": 0.2066,
         "tracked_books": 1
       }
     ]
   },
   "frontier": {
-    "week": "2026-W51",
-    "seed": "brief:2026-W51",
+    "week": "2026-W52",
+    "seed": "brief:2026-W52",
     "max_rated": 3,
     "rows": [
-      {
-        "kind": "author",
-        "key": "peter-f-hamilton",
-        "label": "Peter F. Hamilton",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.756,
-        "p_like": 0.7771,
-        "utility": 0.8093,
-        "utility_sd": 0.794,
-        "bits": 0.2178
-      },
-      {
-        "kind": "author",
-        "key": "james-s-a-corey",
-        "label": "James S. A. Corey",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.5455,
-        "p_like": 0.7916,
-        "utility": 0.8992,
-        "utility_sd": 0.8521,
-        "bits": 0.2348
-      },
-      {
-        "kind": "author",
-        "key": "john-scalzi",
-        "label": "John Scalzi",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.4682,
-        "p_like": 0.7225,
-        "utility": 0.5746,
-        "utility_sd": 0.6929,
-        "bits": 0.1887
-      },
-      {
-        "kind": "author",
-        "key": "emily-tesh",
-        "label": "Emily Tesh",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.3689,
-        "p_like": 0.7328,
-        "utility": 0.6153,
-        "utility_sd": 0.712,
-        "bits": 0.1949
-      },
-      {
-        "kind": "author",
-        "key": "ian-mcdonald",
-        "label": "Ian McDonald",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.2909,
-        "p_like": 0.7214,
-        "utility": 0.5995,
-        "utility_sd": 0.7644,
-        "bits": 0.2179
-      },
-      {
-        "kind": "author",
-        "key": "adrian-tchaikovsky",
-        "label": "Adrian Tchaikovsky",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.2587,
-        "p_like": 0.7628,
-        "utility": 0.7917,
-        "utility_sd": 0.8631,
-        "bits": 0.2474
-      },
       {
         "kind": "author",
         "key": "neal-stephenson",
@@ -970,25 +883,109 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2331,
-        "p_like": 0.7,
+        "draw": 1.2665,
+        "p_like": 0.6999,
         "utility": 0.5354,
-        "utility_sd": 0.7783,
-        "bits": 0.2269
+        "utility_sd": 0.7795,
+        "bits": 0.2274
       },
       {
         "kind": "author",
-        "key": "ann-leckie",
-        "label": "Ann Leckie",
+        "key": "kim-stanley-robinson",
+        "label": "Kim Stanley Robinson",
         "parent": null,
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2188,
-        "p_like": 0.7526,
-        "utility": 0.6856,
-        "utility_sd": 0.7217,
-        "bits": 0.1954
+        "draw": 1.2286,
+        "p_like": 0.7272,
+        "utility": 0.6199,
+        "utility_sd": 0.767,
+        "bits": 0.2179
+      },
+      {
+        "kind": "author",
+        "key": "peter-f-hamilton",
+        "label": "Peter F. Hamilton",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 1.1716,
+        "p_like": 0.7773,
+        "utility": 0.8093,
+        "utility_sd": 0.7927,
+        "bits": 0.2172
+      },
+      {
+        "kind": "author",
+        "key": "andy-weir",
+        "label": "Andy Weir",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 1.0849,
+        "p_like": 0.7729,
+        "utility": 0.7521,
+        "utility_sd": 0.7133,
+        "bits": 0.1882
+      },
+      {
+        "kind": "author",
+        "key": "alastair-reynolds",
+        "label": "Alastair Reynolds",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 1.0819,
+        "p_like": 0.7716,
+        "utility": 0.7933,
+        "utility_sd": 0.8027,
+        "bits": 0.2225
+      },
+      {
+        "kind": "author",
+        "key": "ted-chiang",
+        "label": "Ted Chiang",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 0.9609,
+        "p_like": 0.6556,
+        "utility": 0.3783,
+        "utility_sd": 0.7096,
+        "bits": 0.203
+      },
+      {
+        "kind": "author",
+        "key": "stephen-baxter",
+        "label": "Stephen Baxter",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 0.9443,
+        "p_like": 0.7742,
+        "utility": 0.802,
+        "utility_sd": 0.8008,
+        "bits": 0.2211
+      },
+      {
+        "kind": "author",
+        "key": "derek-kunsken",
+        "label": "Derek Künsken",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 0.883,
+        "p_like": 0.7214,
+        "utility": 0.5883,
+        "utility_sd": 0.7364,
+        "bits": 0.2066
       }
     ],
     "themes_considered": 6
@@ -1315,7 +1312,7 @@
   ],
   "announced_untracked": {
     "generated": "2026-12-16",
-    "age_days": 0,
+    "age_days": 6,
     "source": "openlibrary",
     "authors_checked": 36,
     "books": []
@@ -1354,6 +1351,22 @@
         {
           "kind": "shortlist",
           "month": "2027-01"
+        },
+        {
+          "kind": "winner",
+          "month": "2027-02"
+        }
+      ],
+      "tracked_nominees": []
+    },
+    {
+      "key": "international-booker",
+      "label": "International Booker Prize",
+      "short": "Intl Booker",
+      "events": [
+        {
+          "kind": "longlist",
+          "month": "2027-02"
         }
       ],
       "tracked_nominees": []
@@ -1381,11 +1394,31 @@
       ]
     },
     {
+      "id": "paolo-bacigalupi-dracchus-rising",
+      "title": "Dracchus Rising",
+      "author": "Paolo Bacigalupi",
+      "release_date": "2027-06-22",
+      "match_score": 64,
+      "reasons": [
+        "never re-reported"
+      ]
+    },
+    {
       "id": "rj-barker-beasts-of-the-wild-black",
       "title": "Beasts of the Wild Black",
       "author": "R.J. Barker",
       "release_date": "2027-01-05",
       "match_score": 60,
+      "reasons": [
+        "never re-reported"
+      ]
+    },
+    {
+      "id": "jeff-vandermeer-abdication",
+      "title": "Abdication",
+      "author": "Jeff VanderMeer",
+      "release_date": "2027-10-12",
+      "match_score": 58,
       "reasons": [
         "never re-reported"
       ]
@@ -1652,7 +1685,7 @@
         "id": "alastair-reynolds-merlins-way",
         "title": "Merlin's Way",
         "number": null,
-        "release_date": "2027-02-16",
+        "release_date": "2027-01-28",
         "final": false
       }
     },
@@ -1788,6 +1821,32 @@
       }
     },
     {
+      "key": "navola",
+      "name": "Navola",
+      "source": "explicit",
+      "confidence": 1,
+      "author": "Paolo Bacigalupi",
+      "books": [
+        "paolo-bacigalupi-dracchus-rising"
+      ],
+      "latest_number": 2,
+      "size": null,
+      "finished": 0,
+      "rated": 0,
+      "engaged": false,
+      "core_author": false,
+      "best_match": 64,
+      "missing_numbers": [],
+      "state": "next-announced",
+      "next": {
+        "id": "paolo-bacigalupi-dracchus-rising",
+        "title": "Dracchus Rising",
+        "number": 2,
+        "release_date": "2027-06-22",
+        "final": false
+      }
+    },
+    {
       "key": "julia-z",
       "name": "Julia Z",
       "source": "explicit",
@@ -1810,6 +1869,32 @@
         "title": "What Birds Have Vanished",
         "number": 2,
         "release_date": "2027-05-04",
+        "final": false
+      }
+    },
+    {
+      "key": "southern-reach",
+      "name": "Southern Reach",
+      "source": "explicit",
+      "confidence": 1,
+      "author": "Jeff VanderMeer",
+      "books": [
+        "jeff-vandermeer-abdication"
+      ],
+      "latest_number": 5,
+      "size": null,
+      "finished": 0,
+      "rated": 0,
+      "engaged": false,
+      "core_author": false,
+      "best_match": 58,
+      "missing_numbers": [],
+      "state": "next-announced",
+      "next": {
+        "id": "jeff-vandermeer-abdication",
+        "title": "Abdication",
+        "number": 5,
+        "release_date": "2027-10-12",
         "final": false
       }
     }

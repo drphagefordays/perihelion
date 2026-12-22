@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-16T14:52:34+00:00",
+  "updated_at": "2026-12-22T00:00:00+00:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -8,8 +8,8 @@
       "author_id": "alastair-reynolds",
       "title": "Merlin's Way",
       "series": "Merlin",
-      "release_date": "2027-02-16",
-      "status": "New Announcement",
+      "release_date": "2027-01-28",
+      "status": "Date Updated",
       "pages": 624,
       "isbn": "9781399611817",
       "tags": [
@@ -19,9 +19,9 @@
       ],
       "awards": [],
       "imprint": "Gollancz",
-      "source_name": "Hachette Book Group / Orbit",
+      "source_name": "Gollancz",
       "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
-      "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+      "url": "https://store.gollancz.co.uk/products/merlins-way",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
       "embedding": [
@@ -41,6 +41,12 @@
         -0.1183,
         -0.1983,
         0.4827
+      ],
+      "release_history": [
+        {
+          "date": "2027-02-16",
+          "changed_on": "2026-12-22"
+        }
       ]
     },
     {
@@ -64,7 +70,7 @@
       "imprint": "Head of Zeus",
       "source_name": "Retailer / Bloomsbury Catalog",
       "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "url": "https://www.netgalley.com/catalog/book/889013",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
       "release_history": [
@@ -147,9 +153,9 @@
       ],
       "awards": [],
       "imprint": "First Second",
-      "source_name": "Publisher Announcement",
+      "source_name": "Parnassus Books / First Second",
       "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
-      "url": "https://pluralistic.net/",
+      "url": "https://parnassusbooks.net/book/9781250620682",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
       "release_history": [
@@ -175,7 +181,9 @@
         -0.0094,
         0.0433,
         0.069
-      ]
+      ],
+      "isbn": "9781250620682",
+      "pages": 240
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -200,7 +208,7 @@
       "imprint": "Gollancz",
       "source_name": "Hachette UK Catalog",
       "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
-      "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+      "url": "https://www.hachette.co.uk/titles/ian-mcdonald/once-upon-a-time-on-the-moon/9781399611510/",
       "last_reported": "2026-12-08",
       "release_history": [
         {
@@ -268,23 +276,21 @@
       "id": "ann-leckie-by-a-whisker",
       "author": "Ann Leckie",
       "author_id": "ann-leckie",
-      "title": "By a Whisker",
-      "release_date": "2027-09-14",
-      "status": "New Announcement",
-      "isbn": "9780356532516",
+      "title": "Little Truths",
+      "release_date": "2027-09-07",
+      "status": "Date Updated",
+      "isbn": "9781101668795",
       "tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
+        "science-fantasy"
       ],
       "awards": [
         "Hugo",
         "Nebula"
       ],
-      "imprint": "Orbit",
-      "source_name": "Forthcoming Catalog",
-      "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
-      "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+      "imprint": "Ace",
+      "source_name": "Penguin Random House / Ace",
+      "synopsis": "Fantasy mystery: Adrihel, an orphan raised at Owl's House, becomes an investigator and takes on her first case, the murder of a powerful general at a remote outpost, helped by three mouse gods who must tell the truth or die. Listed earlier under the title By a Whisker.",
+      "url": "https://www.penguinrandomhouse.com/books/860065/little-truths-by-ann-leckie/",
       "last_reported": "2026-12-07",
       "embedding": [
         -0.3961,
@@ -303,6 +309,13 @@
         0.0339,
         0.3519,
         0.1776
+      ],
+      "pages": 272,
+      "release_history": [
+        {
+          "date": "2027-09-14",
+          "changed_on": "2026-12-22"
+        }
       ]
     },
     {
@@ -404,7 +417,7 @@
       "imprint": "Tachyon",
       "source_name": "Tachyon Publications",
       "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
-      "url": "https://www.rifters.com/",
+      "url": "https://www.netgalley.com/catalog/book/910425",
       "last_reported": "2026-12-08",
       "release_history": [
         {
@@ -1109,10 +1122,10 @@
         "Nebula",
         "Locus"
       ],
-      "imprint": "Simon & Schuster",
+      "imprint": "Saga Press",
       "source_name": "Simon & Schuster",
       "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
-      "url": "https://www.simonandschuster.com/",
+      "url": "https://www.simonandschuster.ca/books/What-Birds-Have-Vanished/Ken-Liu/A-Julia-Z-Novel/9781668083222",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg",
       "embedding": [
@@ -1132,7 +1145,9 @@
         0.0728,
         0.0615,
         -0.2427
-      ]
+      ],
+      "isbn": "9781668083222",
+      "pages": 448
     },
     {
       "id": "ej-swift-when-there-are-wolves-again",
@@ -1321,19 +1336,19 @@
       "author": "Adrian Tchaikovsky",
       "author_id": "adrian-tchaikovsky",
       "title": "Green City Wars",
-      "release_date": "2027-06-03",
-      "status": "New Announcement",
+      "release_date": "2026-06-23",
+      "status": "Published",
       "pages": 368,
-      "isbn": "9781035045747",
+      "isbn": "9781250290335",
       "tags": [
         "alien-biology-uplift",
         "climate-sf"
       ],
       "awards": [],
       "imprint": "Tor",
-      "source_name": "Pan Macmillan",
+      "source_name": "Parnassus Books / Tor Books",
       "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
-      "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
+      "url": "https://parnassusbooks.net/book/9781250290335",
       "last_reported": "2026-12-13",
       "embedding": [
         0.1602,
@@ -1353,7 +1368,13 @@
         0.4065,
         -0.2406
       ],
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg",
+      "release_history": [
+        {
+          "date": "2027-06-03",
+          "changed_on": "2026-12-22"
+        }
+      ]
     },
     {
       "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
@@ -1993,6 +2014,55 @@
         -0.0642,
         -0.0696
       ]
+    },
+    {
+      "id": "jeff-vandermeer-abdication",
+      "author": "Jeff VanderMeer",
+      "author_id": "jeff-vandermeer",
+      "title": "Abdication",
+      "tier": "discovered",
+      "series": "Southern Reach",
+      "series_number": 5,
+      "release_date": "2027-10-12",
+      "status": "New Announcement",
+      "pages": 384,
+      "isbn": "9780374622879",
+      "tags": [
+        "weird-slipstream",
+        "biopunk-ecology"
+      ],
+      "awards": [
+        "World Fantasy",
+        "Nebula"
+      ],
+      "imprint": "Farrar, Straus and Giroux",
+      "source_name": "MIT Press Bookstore / FSG",
+      "synopsis": "The fifth and final Southern Reach novel, returning to Area X after Annihilation, Authority, Acceptance and Absolution. No publisher synopsis yet.",
+      "url": "https://mitpressbookstore.mit.edu/book/9780374622879"
+    },
+    {
+      "id": "paolo-bacigalupi-dracchus-rising",
+      "author": "Paolo Bacigalupi",
+      "author_id": "paolo-bacigalupi",
+      "title": "Dracchus Rising",
+      "series": "Navola",
+      "series_number": 2,
+      "release_date": "2027-06-22",
+      "status": "New Announcement",
+      "pages": 720,
+      "isbn": "9780593535073",
+      "tags": [
+        "political-imperial-sf",
+        "speculative-history"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
+      "imprint": "Knopf",
+      "source_name": "Penguin Random House / Knopf",
+      "synopsis": "Epic fantasy, the conclusion to Navola: Davico di Regulai, blinded and on the run after his family's fall, uses a dragon's eye to see and builds strength in the Romiglia mountains to win back his legacy.",
+      "url": "https://www.penguinrandomhouse.com/books/708883/dracchus-rising-by-paolo-bacigalupi/"
     }
   ]
 }

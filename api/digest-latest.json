@@ -1,15 +1,48 @@
 {
-  "generated_at": "2026-12-16T00:00:00+00:00",
-  "today": "2026-12-16",
+  "generated_at": "2026-12-22T00:00:00+00:00",
+  "today": "2026-12-22",
   "latest_run": {
-    "date": "2026-12-15",
-    "updates_found": 1,
+    "date": "2026-12-22",
+    "updates_found": 5,
     "email_sent": false,
-    "notes": "Cloud weekly run (Tue). Added Kaliane Bradley's story collection A Visit to the Husband Archive (Sceptre, 2027-05-06, ISBN 9781399771016) as tier discovered; source hachette.co.uk. Confirmed Silence (Corey) 2027-05-18 novella, Hachette. Still no date: Heavy Light (Hamilton), The Smoke of Sacrifice (Ruocchio, risingshadow says TBA), Prescribed Burn (Martine), Alecto the Ninth. No new 2027 titles found for Scalzi, Weir, Wells, Egan, Tesh. Award season: BSFA longlist and PKD/Kitschies shortlists for 2026 works not announced yet (due Jan 2027); no honors added."
+    "notes": "Cloud weekly run (Tue). Added Abdication (Jeff VanderMeer, Southern Reach 5, FSG 2027-10-12, ISBN 9780374622879, mitpressbookstore.mit.edu; tier discovered) and Dracchus Rising (Paolo Bacigalupi, Navola 2, Knopf 2027-06-22, ISBN 9780593535073, penguinrandomhouse.com; epic fantasy). Changed: Ann Leckie's By a Whisker is now titled Little Truths, Ace 2027-09-07 (was 2027-09-14; penguinrandomhouse.com, same UK ISBN at foyles.co.uk), a fantasy mystery, id kept; Merlin's Way 2027-02-16 -> 2027-01-28 (Gollancz hardback, store.gollancz.co.uk); Green City Wars 2027-06-03 (UK paperback) -> 2026-06-23 (first edition, Tor hardcover, parnassusbooks.net). ISBN/pages added: What Birds Have Vanished, Unauthorized Bread. Re-confirmed: The Grave of Perfection, Gremlin, Once Upon a Time on the Moon, The Eighth Face, The Disintegration Loops. Still no date: Heavy Light, The Smoke of Sacrifice, Prescribed Burn, Alecto the Ninth. No new honors: BSFA, PKD and Kitschies lists for 2026 works are not out yet; Le Guin Prize (Pip Adam, Audition) and Booker (M. John Harrison, The End of Everything) went to books not tracked."
   },
   "email_honor_alerts": false,
   "honor_alerts": [],
   "release_changes": [
+    {
+      "book_id": "ann-leckie-by-a-whisker",
+      "title": "Little Truths",
+      "author": "Ann Leckie",
+      "series": null,
+      "from": "2027-09-14",
+      "to": "2027-09-07",
+      "slip_days": -7,
+      "changed_on": "2026-12-22",
+      "url": "https://www.penguinrandomhouse.com/books/860065/little-truths-by-ann-leckie/"
+    },
+    {
+      "book_id": "alastair-reynolds-merlins-way",
+      "title": "Merlin's Way",
+      "author": "Alastair Reynolds",
+      "series": "Merlin",
+      "from": "2027-02-16",
+      "to": "2027-01-28",
+      "slip_days": -19,
+      "changed_on": "2026-12-22",
+      "url": "https://store.gollancz.co.uk/products/merlins-way"
+    },
+    {
+      "book_id": "adrian-tchaikovsky-green-city-wars",
+      "title": "Green City Wars",
+      "author": "Adrian Tchaikovsky",
+      "series": null,
+      "from": "2027-06-03",
+      "to": "2026-06-23",
+      "slip_days": -345,
+      "changed_on": "2026-12-22",
+      "url": "https://parnassusbooks.net/book/9781250290335"
+    },
     {
       "book_id": "gareth-l-powell-downdraft",
       "title": "Downdraft",
@@ -30,7 +63,7 @@
       "to": "2027-06-15",
       "slip_days": null,
       "changed_on": "2026-12-08",
-      "url": "https://www.rifters.com/"
+      "url": "https://www.netgalley.com/catalog/book/910425"
     },
     {
       "book_id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -41,7 +74,7 @@
       "to": "2027-06-17",
       "slip_days": 16,
       "changed_on": "2026-12-08",
-      "url": "https://www.fantasticfiction.com/m/ian-mcdonald/"
+      "url": "https://www.hachette.co.uk/titles/ian-mcdonald/once-upon-a-time-on-the-moon/9781399611510/"
     },
     {
       "book_id": "cory-doctorow-unauthorized-bread-gn",
@@ -52,7 +85,7 @@
       "to": "2027-04-20",
       "slip_days": 19,
       "changed_on": "2026-12-08",
-      "url": "https://pluralistic.net/"
+      "url": "https://parnassusbooks.net/book/9781250620682"
     },
     {
       "book_id": "adrian-tchaikovsky-the-grave-of-perfection",
@@ -63,15 +96,15 @@
       "to": "2027-02-09",
       "slip_days": 8,
       "changed_on": "2026-12-08",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/"
+      "url": "https://www.netgalley.com/catalog/book/889013"
     }
   ],
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-16",
-    "fingerprint": "1d2aceb1"
+    "as_of": "2026-12-22",
+    "fingerprint": "7bc42e7f"
   },
   "top_upcoming": [
     {
@@ -120,7 +153,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 153,
+      "days_until_release": 147,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -139,8 +172,8 @@
       },
       "prediction": {
         "rating": 4.791,
-        "sd": 1.155,
-        "pLike": 0.816,
+        "sd": 1.153,
+        "pLike": 0.817,
         "utility": 0.991,
         "contributions": {
           "bias": 0.0,
@@ -204,7 +237,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 190,
+      "days_until_release": 184,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -214,9 +247,9 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 8,
+        "tagScore": 9,
         "awardScore": 3,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -224,8 +257,8 @@
       },
       "prediction": {
         "rating": 4.754,
-        "sd": 1.141,
-        "pLike": 0.811,
+        "sd": 1.142,
+        "pLike": 0.81,
         "utility": 0.954,
         "contributions": {
           "bias": 0.0,
@@ -282,7 +315,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 71,
+      "days_until_release": 65,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -292,9 +325,9 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 8,
+        "tagScore": 9,
         "awardScore": 3,
         "imprintScore": 0,
         "launchBonus": 0,
@@ -302,7 +335,7 @@
       },
       "prediction": {
         "rating": 4.702,
-        "sd": 1.141,
+        "sd": 1.142,
         "pLike": 0.798,
         "utility": 0.902,
         "contributions": {
@@ -363,7 +396,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 90,
+      "days_until_release": 84,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -382,7 +415,7 @@
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.166,
+        "sd": 1.167,
         "pLike": 0.803,
         "utility": 0.946,
         "contributions": {
@@ -399,84 +432,6 @@
       },
       "honor_alert": false,
       "prediction_text": "4.7★ ± 1.2"
-    },
-    {
-      "id": "ann-leckie-by-a-whisker",
-      "author": "Ann Leckie",
-      "author_id": "ann-leckie",
-      "title": "By a Whisker",
-      "release_date": "2027-09-14",
-      "status": "New Announcement",
-      "isbn": "9780356532516",
-      "tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
-      ],
-      "awards": [
-        "Hugo",
-        "Nebula"
-      ],
-      "imprint": "Orbit",
-      "source_name": "Forthcoming Catalog",
-      "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
-      "url": "https://www.fantasticfiction.com/l/ann-leckie/",
-      "last_reported": "2026-12-07",
-      "embedding": [
-        -0.3961,
-        -0.511,
-        0.0515,
-        0.4971,
-        0.2438,
-        -0.1226,
-        -0.1495,
-        0.1504,
-        -0.064,
-        0.2134,
-        0.1113,
-        0.0784,
-        -0.2331,
-        0.0339,
-        0.3519,
-        0.1776
-      ],
-      "match_score": 80,
-      "tier": "core",
-      "days_until_release": 272,
-      "triggers_email": true,
-      "matched_tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
-      ],
-      "breakdown": {
-        "tierBase": 69,
-        "affinityBonus": 0,
-        "tagScore": 6,
-        "awardScore": 4,
-        "imprintScore": 1,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.686,
-        "sd": 1.103,
-        "pLike": 0.802,
-        "utility": 0.886,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.186,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.15,
-          "imprint": 0.05,
-          "series": 0.0,
-          "author": 0.0,
-          "emb": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.7★ ± 1.1"
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -501,7 +456,7 @@
       "imprint": "Gollancz",
       "source_name": "Hachette UK Catalog",
       "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
-      "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+      "url": "https://www.hachette.co.uk/titles/ian-mcdonald/once-upon-a-time-on-the-moon/9781399611510/",
       "last_reported": "2026-12-08",
       "release_history": [
         {
@@ -529,7 +484,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 183,
+      "days_until_release": 177,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -549,7 +504,7 @@
       },
       "prediction": {
         "rating": 4.705,
-        "sd": 1.111,
+        "sd": 1.112,
         "pLike": 0.805,
         "utility": 0.905,
         "contributions": {
@@ -573,8 +528,8 @@
       "author_id": "alastair-reynolds",
       "title": "Merlin's Way",
       "series": "Merlin",
-      "release_date": "2027-02-16",
-      "status": "New Announcement",
+      "release_date": "2027-01-28",
+      "status": "Date Updated",
       "pages": 624,
       "isbn": "9781399611817",
       "tags": [
@@ -584,9 +539,9 @@
       ],
       "awards": [],
       "imprint": "Gollancz",
-      "source_name": "Hachette Book Group / Orbit",
+      "source_name": "Gollancz",
       "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
-      "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+      "url": "https://store.gollancz.co.uk/products/merlins-way",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
       "embedding": [
@@ -607,9 +562,15 @@
         -0.1983,
         0.4827
       ],
+      "release_history": [
+        {
+          "date": "2027-02-16",
+          "changed_on": "2026-12-22"
+        }
+      ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 62,
+      "days_until_release": 37,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -645,6 +606,90 @@
       },
       "honor_alert": false,
       "prediction_text": "4.6★ ± 1.1"
+    },
+    {
+      "id": "ann-leckie-by-a-whisker",
+      "author": "Ann Leckie",
+      "author_id": "ann-leckie",
+      "title": "Little Truths",
+      "release_date": "2027-09-07",
+      "status": "Date Updated",
+      "isbn": "9781101668795",
+      "tags": [
+        "science-fantasy"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
+      "imprint": "Ace",
+      "source_name": "Penguin Random House / Ace",
+      "synopsis": "Fantasy mystery: Adrihel, an orphan raised at Owl's House, becomes an investigator and takes on her first case, the murder of a powerful general at a remote outpost, helped by three mouse gods who must tell the truth or die. Listed earlier under the title By a Whisker.",
+      "url": "https://www.penguinrandomhouse.com/books/860065/little-truths-by-ann-leckie/",
+      "last_reported": "2026-12-07",
+      "embedding": [
+        -0.3961,
+        -0.511,
+        0.0515,
+        0.4971,
+        0.2438,
+        -0.1226,
+        -0.1495,
+        0.1504,
+        -0.064,
+        0.2134,
+        0.1113,
+        0.0784,
+        -0.2331,
+        0.0339,
+        0.3519,
+        0.1776
+      ],
+      "pages": 272,
+      "release_history": [
+        {
+          "date": "2027-09-14",
+          "changed_on": "2026-12-22"
+        }
+      ],
+      "match_score": 78,
+      "tier": "core",
+      "days_until_release": 259,
+      "triggers_email": true,
+      "matched_tags": [
+        "science-fantasy",
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "breakdown": {
+        "tierBase": 71,
+        "affinityBonus": 0,
+        "tagScore": 2,
+        "awardScore": 5,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.498,
+        "sd": 0.98,
+        "pLike": 0.777,
+        "utility": 0.698,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.048,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.0,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.5★ ± 1.0"
     },
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -687,7 +732,7 @@
       ],
       "match_score": 78,
       "tier": "core",
-      "days_until_release": -64,
+      "days_until_release": -70,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -843,7 +888,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 232,
+      "days_until_release": 226,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -863,7 +908,7 @@
       },
       "prediction": {
         "rating": 4.568,
-        "sd": 1.126,
+        "sd": 1.127,
         "pLike": 0.766,
         "utility": 0.768,
         "contributions": {
