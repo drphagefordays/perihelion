@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-16T00:00:00+00:00",
-  "today": "2026-12-16",
-  "count": 44,
+  "generated_at": "2026-12-22T00:00:00+00:00",
+  "today": "2026-12-22",
+  "count": 46,
   "backlist_count": 9,
   "email_threshold": 73,
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-16",
-    "fingerprint": "1d2aceb1"
+    "as_of": "2026-12-22",
+    "fingerprint": "7bc42e7f"
   },
   "books": [
     {
@@ -52,7 +52,7 @@
         -0.2151
       ],
       "match_score": 55,
-      "days_until_release": -5699,
+      "days_until_release": -5705,
       "triggers_email": false,
       "matched_tags": [
         "cyberpunk-noir",
@@ -128,7 +128,7 @@
         0.0829
       ],
       "match_score": 60,
-      "days_until_release": -3298,
+      "days_until_release": -3304,
       "triggers_email": false,
       "matched_tags": [
         "biopunk-ecology",
@@ -145,7 +145,7 @@
       },
       "prediction": {
         "rating": 3.989,
-        "sd": 0.95,
+        "sd": 0.952,
         "pLike": 0.599,
         "utility": 0.189,
         "contributions": {
@@ -204,7 +204,7 @@
         0.2159
       ],
       "match_score": 57,
-      "days_until_release": -2654,
+      "days_until_release": -2660,
       "triggers_email": false,
       "matched_tags": [
         "science-fantasy",
@@ -221,7 +221,7 @@
       },
       "prediction": {
         "rating": 3.904,
-        "sd": 0.939,
+        "sd": 0.938,
         "pLike": 0.565,
         "utility": 0.104,
         "contributions": {
@@ -277,7 +277,7 @@
         0.1054
       ],
       "match_score": 54,
-      "days_until_release": -1604,
+      "days_until_release": -1610,
       "triggers_email": false,
       "matched_tags": [
         "solarpunk-futures",
@@ -353,7 +353,7 @@
         0.0931
       ],
       "match_score": 54,
-      "days_until_release": -953,
+      "days_until_release": -959,
       "triggers_email": false,
       "matched_tags": [
         "temporal-paradox",
@@ -428,7 +428,7 @@
         0.0799
       ],
       "match_score": 54,
-      "days_until_release": -778,
+      "days_until_release": -784,
       "triggers_email": false,
       "matched_tags": [
         "biopunk-ecology",
@@ -502,7 +502,7 @@
         0.1601
       ],
       "match_score": 58,
-      "days_until_release": -225,
+      "days_until_release": -231,
       "triggers_email": false,
       "matched_tags": [
         "cyberpunk-noir",
@@ -528,6 +528,89 @@
           "tier": 0.0,
           "honor": 0.0,
           "pedigree": 0.088,
+          "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "adrian-tchaikovsky-green-city-wars",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Green City Wars",
+      "release_date": "2026-06-23",
+      "status": "Published",
+      "pages": 368,
+      "isbn": "9781250290335",
+      "tags": [
+        "alien-biology-uplift",
+        "climate-sf"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Parnassus Books / Tor Books",
+      "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
+      "url": "https://parnassusbooks.net/book/9781250290335",
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.1602,
+        0.0202,
+        0.0793,
+        0.1667,
+        -0.8158,
+        -0.177,
+        0.0207,
+        -0.051,
+        0.0769,
+        0.2268,
+        0.4102,
+        0.1495,
+        0.087,
+        -0.1029,
+        0.4065,
+        -0.2406
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg",
+      "release_history": [
+        {
+          "date": "2027-06-03",
+          "changed_on": "2026-12-22"
+        }
+      ],
+      "match_score": 72,
+      "tier": "core",
+      "days_until_release": -182,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "climate-sf",
+        "space-opera",
+        "hard-sf",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 1,
+        "awardScore": 0,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.383,
+        "sd": 1.091,
+        "pLike": 0.719,
+        "utility": 0.583,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.033,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
           "author": 0.0,
@@ -578,7 +661,7 @@
       ],
       "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": -92,
+      "days_until_release": -98,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -597,7 +680,7 @@
       },
       "prediction": {
         "rating": 4.466,
-        "sd": 1.192,
+        "sd": 1.193,
         "pLike": 0.726,
         "utility": 0.666,
         "contributions": {
@@ -654,7 +737,7 @@
         0.0509
       ],
       "match_score": 54,
-      "days_until_release": -92,
+      "days_until_release": -98,
       "triggers_email": false,
       "matched_tags": [
         "temporal-paradox",
@@ -671,7 +754,7 @@
       },
       "prediction": {
         "rating": 3.846,
-        "sd": 0.939,
+        "sd": 0.938,
         "pLike": 0.541,
         "utility": 0.046,
         "contributions": {
@@ -729,7 +812,7 @@
       ],
       "match_score": 78,
       "tier": "core",
-      "days_until_release": -64,
+      "days_until_release": -70,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -804,7 +887,7 @@
       ],
       "match_score": 70,
       "tier": "core",
-      "days_until_release": -64,
+      "days_until_release": -70,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -880,7 +963,7 @@
       ],
       "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": -50,
+      "days_until_release": -56,
       "triggers_email": false,
       "matched_tags": [
         "space-opera",
@@ -897,7 +980,7 @@
       },
       "prediction": {
         "rating": 4.342,
-        "sd": 1.05,
+        "sd": 1.047,
         "pLike": 0.714,
         "utility": 0.542,
         "contributions": {
@@ -955,7 +1038,7 @@
       ],
       "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": -43,
+      "days_until_release": -49,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -1029,7 +1112,7 @@
       ],
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -43,
+      "days_until_release": -49,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -1105,7 +1188,7 @@
         -0.207
       ],
       "match_score": 58,
-      "days_until_release": -28,
+      "days_until_release": -34,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -1122,8 +1205,8 @@
       },
       "prediction": {
         "rating": 3.939,
-        "sd": 0.94,
-        "pLike": 0.58,
+        "sd": 0.989,
+        "pLike": 0.576,
         "utility": 0.139,
         "contributions": {
           "bias": 0.0,
@@ -1179,7 +1262,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": -22,
+      "days_until_release": -28,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -1187,9 +1270,9 @@
         "cosmology"
       ],
       "breakdown": {
-        "tierBase": 68,
+        "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 5,
+        "tagScore": 4,
         "awardScore": 0,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -1197,7 +1280,7 @@
       },
       "prediction": {
         "rating": 4.478,
-        "sd": 1.143,
+        "sd": 1.141,
         "pLike": 0.738,
         "utility": 0.678,
         "contributions": {
@@ -1256,7 +1339,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": -15,
+      "days_until_release": -21,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -1332,7 +1415,7 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/21/3e/29/213e298c-b58b-9431-f2bb-e271021a5daf/68a5a92d-cbdf-432f-97e6-f85e649bf9b6_cover_image.png/600x600bb.jpg",
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -13,
+      "days_until_release": -19,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -1352,7 +1435,7 @@
       },
       "prediction": {
         "rating": 4.373,
-        "sd": 1.086,
+        "sd": 1.087,
         "pLike": 0.717,
         "utility": 0.573,
         "contributions": {
@@ -1492,9 +1575,9 @@
         "cosmology"
       ],
       "breakdown": {
-        "tierBase": 68,
+        "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 5,
+        "tagScore": 4,
         "awardScore": 0,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -1502,7 +1585,7 @@
       },
       "prediction": {
         "rating": 4.478,
-        "sd": 1.142,
+        "sd": 1.141,
         "pLike": 0.738,
         "utility": 0.678,
         "contributions": {
@@ -1557,7 +1640,7 @@
         0.1449
       ],
       "match_score": 60,
-      "days_until_release": 20,
+      "days_until_release": 14,
       "triggers_email": false,
       "matched_tags": [
         "space-opera",
@@ -1575,7 +1658,7 @@
       },
       "prediction": {
         "rating": 3.995,
-        "sd": 0.96,
+        "sd": 0.961,
         "pLike": 0.601,
         "utility": 0.195,
         "contributions": {
@@ -1593,101 +1676,13 @@
       "honor_alert": false
     },
     {
-      "id": "adrian-tchaikovsky-the-grave-of-perfection",
-      "author": "Adrian Tchaikovsky",
-      "author_id": "adrian-tchaikovsky",
-      "title": "The Grave of Perfection",
-      "series": "Tyrant Philosophers",
-      "series_number": 5,
-      "release_date": "2027-02-09",
-      "status": "Date Updated",
-      "pages": 496,
-      "isbn": "9781035915040",
-      "tags": [
-        "political-imperial-sf",
-        "speculative-history"
-      ],
-      "awards": [
-        "Arthur C. Clarke"
-      ],
-      "imprint": "Head of Zeus",
-      "source_name": "Retailer / Bloomsbury Catalog",
-      "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
-      "release_history": [
-        {
-          "date": "2027-02-01",
-          "changed_on": "2026-12-08"
-        }
-      ],
-      "embedding": [
-        -0.376,
-        0.0215,
-        0.3187,
-        0.4777,
-        0.0976,
-        -0.0133,
-        0.0332,
-        -0.1068,
-        -0.0752,
-        -0.0807,
-        -0.3103,
-        0.1767,
-        0.2819,
-        0.245,
-        -0.1096,
-        -0.3396
-      ],
-      "match_score": 74,
-      "tier": "core",
-      "days_until_release": 55,
-      "triggers_email": true,
-      "matched_tags": [
-        "political-imperial-sf",
-        "speculative-history",
-        "alien-biology-uplift",
-        "space-opera",
-        "hard-sf",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 70,
-        "affinityBonus": 0,
-        "tagScore": 0,
-        "awardScore": 4,
-        "imprintScore": 0,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.448,
-        "sd": 1.065,
-        "pLike": 0.744,
-        "utility": 0.648,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.023,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.125,
-          "imprint": 0.0,
-          "series": 0.0,
-          "author": 0.0,
-          "emb": 0.0
-        }
-      },
-      "honor_alert": false
-    },
-    {
       "id": "alastair-reynolds-merlins-way",
       "author": "Alastair Reynolds",
       "author_id": "alastair-reynolds",
       "title": "Merlin's Way",
       "series": "Merlin",
-      "release_date": "2027-02-16",
-      "status": "New Announcement",
+      "release_date": "2027-01-28",
+      "status": "Date Updated",
       "pages": 624,
       "isbn": "9781399611817",
       "tags": [
@@ -1697,9 +1692,9 @@
       ],
       "awards": [],
       "imprint": "Gollancz",
-      "source_name": "Hachette Book Group / Orbit",
+      "source_name": "Gollancz",
       "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
-      "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+      "url": "https://store.gollancz.co.uk/products/merlins-way",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
       "embedding": [
@@ -1720,9 +1715,15 @@
         -0.1983,
         0.4827
       ],
+      "release_history": [
+        {
+          "date": "2027-02-16",
+          "changed_on": "2026-12-22"
+        }
+      ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 62,
+      "days_until_release": 37,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -1751,6 +1752,94 @@
           "honor": 0.0,
           "pedigree": 0.0,
           "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "adrian-tchaikovsky-the-grave-of-perfection",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Grave of Perfection",
+      "series": "Tyrant Philosophers",
+      "series_number": 5,
+      "release_date": "2027-02-09",
+      "status": "Date Updated",
+      "pages": 496,
+      "isbn": "9781035915040",
+      "tags": [
+        "political-imperial-sf",
+        "speculative-history"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Head of Zeus",
+      "source_name": "Retailer / Bloomsbury Catalog",
+      "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
+      "url": "https://www.netgalley.com/catalog/book/889013",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
+      "release_history": [
+        {
+          "date": "2027-02-01",
+          "changed_on": "2026-12-08"
+        }
+      ],
+      "embedding": [
+        -0.376,
+        0.0215,
+        0.3187,
+        0.4777,
+        0.0976,
+        -0.0133,
+        0.0332,
+        -0.1068,
+        -0.0752,
+        -0.0807,
+        -0.3103,
+        0.1767,
+        0.2819,
+        0.245,
+        -0.1096,
+        -0.3396
+      ],
+      "match_score": 74,
+      "tier": "core",
+      "days_until_release": 49,
+      "triggers_email": true,
+      "matched_tags": [
+        "political-imperial-sf",
+        "speculative-history",
+        "alien-biology-uplift",
+        "space-opera",
+        "hard-sf",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 0,
+        "awardScore": 4,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.448,
+        "sd": 1.066,
+        "pLike": 0.744,
+        "utility": 0.648,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.023,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.0,
           "series": 0.0,
           "author": 0.0,
           "emb": 0.0
@@ -1797,7 +1886,7 @@
         -0.0872
       ],
       "match_score": 58,
-      "days_until_release": 62,
+      "days_until_release": 56,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -1872,7 +1961,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 71,
+      "days_until_release": 65,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -1882,9 +1971,9 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 8,
+        "tagScore": 9,
         "awardScore": 3,
         "imprintScore": 0,
         "launchBonus": 0,
@@ -1892,7 +1981,7 @@
       },
       "prediction": {
         "rating": 4.702,
-        "sd": 1.141,
+        "sd": 1.142,
         "pLike": 0.798,
         "utility": 0.902,
         "contributions": {
@@ -1952,7 +2041,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 90,
+      "days_until_release": 84,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -1971,7 +2060,7 @@
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.166,
+        "sd": 1.167,
         "pLike": 0.803,
         "utility": 0.946,
         "contributions": {
@@ -2001,9 +2090,9 @@
       ],
       "awards": [],
       "imprint": "First Second",
-      "source_name": "Publisher Announcement",
+      "source_name": "Parnassus Books / First Second",
       "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
-      "url": "https://pluralistic.net/",
+      "url": "https://parnassusbooks.net/book/9781250620682",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
       "release_history": [
@@ -2030,9 +2119,11 @@
         0.0433,
         0.069
       ],
+      "isbn": "9781250620682",
+      "pages": 240,
       "match_score": 69,
       "tier": "core",
-      "days_until_release": 125,
+      "days_until_release": 119,
       "triggers_email": true,
       "matched_tags": [
         "near-future-tech",
@@ -2050,7 +2141,7 @@
       },
       "prediction": {
         "rating": 4.279,
-        "sd": 1.084,
+        "sd": 1.086,
         "pLike": 0.687,
         "utility": 0.479,
         "contributions": {
@@ -2109,7 +2200,7 @@
         0.1781
       ],
       "match_score": 63,
-      "days_until_release": 139,
+      "days_until_release": 133,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -2164,10 +2255,10 @@
         "Nebula",
         "Locus"
       ],
-      "imprint": "Simon & Schuster",
+      "imprint": "Saga Press",
       "source_name": "Simon & Schuster",
       "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
-      "url": "https://www.simonandschuster.com/",
+      "url": "https://www.simonandschuster.ca/books/What-Birds-Have-Vanished/Ken-Liu/A-Julia-Z-Novel/9781668083222",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg",
       "embedding": [
@@ -2188,8 +2279,10 @@
         0.0615,
         -0.2427
       ],
+      "isbn": "9781668083222",
+      "pages": 448,
       "match_score": 62,
-      "days_until_release": 139,
+      "days_until_release": 133,
       "triggers_email": false,
       "matched_tags": [
         "near-future-tech",
@@ -2261,7 +2354,7 @@
         -0.0696
       ],
       "match_score": 50,
-      "days_until_release": 141,
+      "days_until_release": 135,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -2278,7 +2371,7 @@
       },
       "prediction": {
         "rating": 3.746,
-        "sd": 0.968,
+        "sd": 0.967,
         "pLike": 0.498,
         "utility": -0.054,
         "contributions": {
@@ -2341,7 +2434,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 153,
+      "days_until_release": 147,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -2360,8 +2453,8 @@
       },
       "prediction": {
         "rating": 4.791,
-        "sd": 1.155,
-        "pLike": 0.816,
+        "sd": 1.153,
+        "pLike": 0.817,
         "utility": 0.991,
         "contributions": {
           "bias": 0.0,
@@ -2420,7 +2513,7 @@
       ],
       "match_score": 62,
       "tier": "watchlist",
-      "days_until_release": 162,
+      "days_until_release": 156,
       "triggers_email": false,
       "matched_tags": [
         "near-future-tech",
@@ -2458,83 +2551,6 @@
       "honor_alert": false
     },
     {
-      "id": "adrian-tchaikovsky-green-city-wars",
-      "author": "Adrian Tchaikovsky",
-      "author_id": "adrian-tchaikovsky",
-      "title": "Green City Wars",
-      "release_date": "2027-06-03",
-      "status": "New Announcement",
-      "pages": 368,
-      "isbn": "9781035045747",
-      "tags": [
-        "alien-biology-uplift",
-        "climate-sf"
-      ],
-      "awards": [],
-      "imprint": "Tor",
-      "source_name": "Pan Macmillan",
-      "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
-      "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
-      "last_reported": "2026-12-13",
-      "embedding": [
-        0.1602,
-        0.0202,
-        0.0793,
-        0.1667,
-        -0.8158,
-        -0.177,
-        0.0207,
-        -0.051,
-        0.0769,
-        0.2268,
-        0.4102,
-        0.1495,
-        0.087,
-        -0.1029,
-        0.4065,
-        -0.2406
-      ],
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg",
-      "match_score": 72,
-      "tier": "core",
-      "days_until_release": 169,
-      "triggers_email": true,
-      "matched_tags": [
-        "alien-biology-uplift",
-        "climate-sf",
-        "space-opera",
-        "hard-sf",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 69,
-        "affinityBonus": 0,
-        "tagScore": 1,
-        "awardScore": 0,
-        "imprintScore": 2,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.383,
-        "sd": 1.09,
-        "pLike": 0.719,
-        "utility": 0.583,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.033,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.0,
-          "imprint": 0.05,
-          "series": 0.0,
-          "author": 0.0,
-          "emb": 0.0
-        }
-      },
-      "honor_alert": false
-    },
-    {
       "id": "peter-watts-gremlin",
       "author": "Peter Watts",
       "author_id": "peter-watts",
@@ -2556,7 +2572,7 @@
       "imprint": "Tachyon",
       "source_name": "Tachyon Publications",
       "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
-      "url": "https://www.rifters.com/",
+      "url": "https://www.netgalley.com/catalog/book/910425",
       "last_reported": "2026-12-08",
       "release_history": [
         {
@@ -2584,7 +2600,7 @@
       ],
       "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": 181,
+      "days_until_release": 175,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -2603,8 +2619,8 @@
       },
       "prediction": {
         "rating": 4.421,
-        "sd": 1.188,
-        "pLike": 0.714,
+        "sd": 1.19,
+        "pLike": 0.713,
         "utility": 0.621,
         "contributions": {
           "bias": 0.0,
@@ -2643,7 +2659,7 @@
       "imprint": "Gollancz",
       "source_name": "Hachette UK Catalog",
       "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
-      "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+      "url": "https://www.hachette.co.uk/titles/ian-mcdonald/once-upon-a-time-on-the-moon/9781399611510/",
       "last_reported": "2026-12-08",
       "release_history": [
         {
@@ -2671,7 +2687,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 183,
+      "days_until_release": 177,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -2691,7 +2707,7 @@
       },
       "prediction": {
         "rating": 4.705,
-        "sd": 1.111,
+        "sd": 1.112,
         "pLike": 0.805,
         "utility": 0.905,
         "contributions": {
@@ -2701,6 +2717,67 @@
           "honor": 0.0,
           "pedigree": 0.1,
           "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "paolo-bacigalupi-dracchus-rising",
+      "author": "Paolo Bacigalupi",
+      "author_id": "paolo-bacigalupi",
+      "title": "Dracchus Rising",
+      "series": "Navola",
+      "series_number": 2,
+      "release_date": "2027-06-22",
+      "status": "New Announcement",
+      "pages": 720,
+      "isbn": "9780593535073",
+      "tags": [
+        "political-imperial-sf",
+        "speculative-history"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
+      "imprint": "Knopf",
+      "source_name": "Penguin Random House / Knopf",
+      "synopsis": "Epic fantasy, the conclusion to Navola: Davico di Regulai, blinded and on the run after his family's fall, uses a dragon's eye to see and builds strength in the Romiglia mountains to win back his legacy.",
+      "url": "https://www.penguinrandomhouse.com/books/708883/dracchus-rising-by-paolo-bacigalupi/",
+      "match_score": 64,
+      "tier": "watchlist",
+      "days_until_release": 182,
+      "triggers_email": false,
+      "matched_tags": [
+        "political-imperial-sf",
+        "speculative-history",
+        "climate-sf",
+        "near-future-tech"
+      ],
+      "breakdown": {
+        "tierBase": 62,
+        "affinityBonus": 0,
+        "tagScore": -4,
+        "awardScore": 6,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.102,
+        "sd": 0.997,
+        "pLike": 0.638,
+        "utility": 0.302,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.098,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.0,
           "series": 0.0,
           "author": 0.0,
           "emb": 0.0
@@ -2755,7 +2832,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 190,
+      "days_until_release": 184,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -2765,9 +2842,9 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 8,
+        "tagScore": 9,
         "awardScore": 3,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -2775,8 +2852,8 @@
       },
       "prediction": {
         "rating": 4.754,
-        "sd": 1.141,
-        "pLike": 0.811,
+        "sd": 1.142,
+        "pLike": 0.81,
         "utility": 0.954,
         "contributions": {
           "bias": 0.0,
@@ -2853,7 +2930,7 @@
         0.1176
       ],
       "match_score": 63,
-      "days_until_release": 209,
+      "days_until_release": 203,
       "triggers_email": false,
       "matched_tags": [
         "climate-sf",
@@ -2871,7 +2948,7 @@
       },
       "prediction": {
         "rating": 4.089,
-        "sd": 0.984,
+        "sd": 0.985,
         "pLike": 0.635,
         "utility": 0.289,
         "contributions": {
@@ -2929,7 +3006,7 @@
         0.0839
       ],
       "match_score": 58,
-      "days_until_release": 223,
+      "days_until_release": 217,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -2946,7 +3023,7 @@
       },
       "prediction": {
         "rating": 3.931,
-        "sd": 0.946,
+        "sd": 0.945,
         "pLike": 0.576,
         "utility": 0.131,
         "contributions": {
@@ -3001,7 +3078,7 @@
       ],
       "match_score": 76,
       "tier": "core",
-      "days_until_release": 228,
+      "days_until_release": 222,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3081,7 +3158,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 232,
+      "days_until_release": 226,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3101,7 +3178,7 @@
       },
       "prediction": {
         "rating": 4.568,
-        "sd": 1.126,
+        "sd": 1.127,
         "pLike": 0.766,
         "utility": 0.768,
         "contributions": {
@@ -3160,7 +3237,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": 244,
+      "days_until_release": 238,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3168,9 +3245,9 @@
         "cosmology"
       ],
       "breakdown": {
-        "tierBase": 68,
+        "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 5,
+        "tagScore": 4,
         "awardScore": 0,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -3178,7 +3255,7 @@
       },
       "prediction": {
         "rating": 4.478,
-        "sd": 1.142,
+        "sd": 1.14,
         "pLike": 0.738,
         "utility": 0.678,
         "contributions": {
@@ -3239,7 +3316,7 @@
         0.0261
       ],
       "match_score": 57,
-      "days_until_release": 251,
+      "days_until_release": 245,
       "triggers_email": false,
       "matched_tags": [
         "speculative-history",
@@ -3258,7 +3335,7 @@
       },
       "prediction": {
         "rating": 3.917,
-        "sd": 0.976,
+        "sd": 0.977,
         "pLike": 0.568,
         "utility": 0.117,
         "contributions": {
@@ -3279,23 +3356,21 @@
       "id": "ann-leckie-by-a-whisker",
       "author": "Ann Leckie",
       "author_id": "ann-leckie",
-      "title": "By a Whisker",
-      "release_date": "2027-09-14",
-      "status": "New Announcement",
-      "isbn": "9780356532516",
+      "title": "Little Truths",
+      "release_date": "2027-09-07",
+      "status": "Date Updated",
+      "isbn": "9781101668795",
       "tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
+        "science-fantasy"
       ],
       "awards": [
         "Hugo",
         "Nebula"
       ],
-      "imprint": "Orbit",
-      "source_name": "Forthcoming Catalog",
-      "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
-      "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+      "imprint": "Ace",
+      "source_name": "Penguin Random House / Ace",
+      "synopsis": "Fantasy mystery: Adrihel, an orphan raised at Owl's House, becomes an investigator and takes on her first case, the murder of a powerful general at a remote outpost, helped by three mouse gods who must tell the truth or die. Listed earlier under the title By a Whisker.",
+      "url": "https://www.penguinrandomhouse.com/books/860065/little-truths-by-ann-leckie/",
       "last_reported": "2026-12-07",
       "embedding": [
         -0.3961,
@@ -3315,36 +3390,44 @@
         0.3519,
         0.1776
       ],
-      "match_score": 80,
+      "pages": 272,
+      "release_history": [
+        {
+          "date": "2027-09-14",
+          "changed_on": "2026-12-22"
+        }
+      ],
+      "match_score": 78,
       "tier": "core",
-      "days_until_release": 272,
+      "days_until_release": 259,
       "triggers_email": true,
       "matched_tags": [
+        "science-fantasy",
         "space-opera",
         "post-human-ai",
         "political-imperial-sf"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 71,
         "affinityBonus": 0,
-        "tagScore": 6,
-        "awardScore": 4,
-        "imprintScore": 1,
+        "tagScore": 2,
+        "awardScore": 5,
+        "imprintScore": 0,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
-        "rating": 4.686,
-        "sd": 1.103,
-        "pLike": 0.802,
-        "utility": 0.886,
+        "rating": 4.498,
+        "sd": 0.98,
+        "pLike": 0.777,
+        "utility": 0.698,
         "contributions": {
           "bias": 0.0,
-          "tag": 0.186,
+          "tag": 0.048,
           "tier": 0.5,
           "honor": 0.0,
           "pedigree": 0.15,
-          "imprint": 0.05,
+          "imprint": 0.0,
           "series": 0.0,
           "author": 0.0,
           "emb": 0.0
@@ -3414,7 +3497,7 @@
       },
       "prediction": {
         "rating": 4.313,
-        "sd": 1.045,
+        "sd": 1.042,
         "pLike": 0.705,
         "utility": 0.513,
         "contributions": {
@@ -3423,6 +3506,65 @@
           "tier": 0.25,
           "honor": 0.0,
           "pedigree": 0.1,
+          "imprint": 0.0,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "jeff-vandermeer-abdication",
+      "author": "Jeff VanderMeer",
+      "author_id": "jeff-vandermeer",
+      "title": "Abdication",
+      "tier": "discovered",
+      "series": "Southern Reach",
+      "series_number": 5,
+      "release_date": "2027-10-12",
+      "status": "New Announcement",
+      "pages": 384,
+      "isbn": "9780374622879",
+      "tags": [
+        "weird-slipstream",
+        "biopunk-ecology"
+      ],
+      "awards": [
+        "World Fantasy",
+        "Nebula"
+      ],
+      "imprint": "Farrar, Straus and Giroux",
+      "source_name": "MIT Press Bookstore / FSG",
+      "synopsis": "The fifth and final Southern Reach novel, returning to Area X after Annihilation, Authority, Acceptance and Absolution. No publisher synopsis yet.",
+      "url": "https://mitpressbookstore.mit.edu/book/9780374622879",
+      "match_score": 58,
+      "days_until_release": 294,
+      "triggers_email": false,
+      "matched_tags": [
+        "weird-slipstream",
+        "biopunk-ecology"
+      ],
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": 1,
+        "awardScore": 5,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 3.939,
+        "sd": 0.979,
+        "pLike": 0.577,
+        "utility": 0.139,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.014,
+          "tier": 0.0,
+          "honor": 0.0,
+          "pedigree": 0.125,
           "imprint": 0.0,
           "series": 0.0,
           "author": 0.0,

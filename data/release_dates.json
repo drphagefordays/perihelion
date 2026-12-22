@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "dates": {
-    "alastair-reynolds-merlins-way": "2027-02-16",
+    "alastair-reynolds-merlins-way": "2027-01-28",
     "adrian-tchaikovsky-the-grave-of-perfection": "2027-02-09",
     "adrian-tchaikovsky-the-eighth-face": "2027-03-16",
     "cory-doctorow-unauthorized-bread-gn": "2027-04-20",
     "ian-mcdonald-once-upon-a-time-on-the-moon": "2027-06-17",
     "adrian-tchaikovsky-the-last-song-of-ash": "2027-08-01",
-    "ann-leckie-by-a-whisker": "2027-09-14",
+    "ann-leckie-by-a-whisker": "2027-09-07",
     "peter-f-hamilton-heavy-light": "2027",
     "christopher-ruocchio-the-smoke-of-sacrifice": "2027",
     "peter-watts-gremlin": "2027-06-15",
@@ -32,7 +32,7 @@
     "rj-barker-beasts-of-the-wild-black": "2027-01-05",
     "mr-carey-orpheus": "2027-02-16",
     "jo-walton-sunlit-uplands": "2027-08-24",
-    "adrian-tchaikovsky-green-city-wars": "2027-06-03",
+    "adrian-tchaikovsky-green-city-wars": "2026-06-23",
     "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky": "2026-12-03",
     "jeff-vandermeer-from-an-antique-land": "2026-11-18",
     "fonda-lee-the-last-contract-of-isako": "2026-05-05",
@@ -44,6 +44,8 @@
     "hannu-rajaniemi-the-quantum-thief": "2011-05-10",
     "tamsyn-muir-gideon-the-ninth": "2019-09-10",
     "tade-thompson-rosewater": "2017-12-05",
-    "kaliane-bradley-a-visit-to-the-husband-archive": "2027-05-06"
+    "kaliane-bradley-a-visit-to-the-husband-archive": "2027-05-06",
+    "jeff-vandermeer-abdication": "2027-10-12",
+    "paolo-bacigalupi-dracchus-rising": "2027-06-22"
   }
 }
