@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-16",
+  "generated": "2026-12-23",
   "source": "openlibrary",
   "window": {
-    "from": "2026-11-16",
-    "to": "2028-06-16"
+    "from": "2026-11-23",
+    "to": "2028-06-23"
   },
   "authors_checked": 36,
   "authors_failed": [],
   "dropped": {
     "no_date": 1,
     "no_work": 0,
-    "other_author": 73,
+    "other_author": 74,
     "other_language": 4,
-    "out_of_window": 495
+    "out_of_window": 494
   },
   "books": [
     {

@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-22T00:00:00+00:00",
-  "today": "2026-12-22",
+  "generated_at": "2026-12-23T00:00:00+00:00",
+  "today": "2026-12-23",
   "count": 46,
-  "backlist_count": 9,
+  "backlist_count": 10,
   "email_threshold": 73,
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "fingerprint": "7bc42e7f"
   },
   "books": [
@@ -52,7 +52,7 @@
         -0.2151
       ],
       "match_score": 55,
-      "days_until_release": -5705,
+      "days_until_release": -5706,
       "triggers_email": false,
       "matched_tags": [
         "cyberpunk-noir",
@@ -128,7 +128,7 @@
         0.0829
       ],
       "match_score": 60,
-      "days_until_release": -3304,
+      "days_until_release": -3305,
       "triggers_email": false,
       "matched_tags": [
         "biopunk-ecology",
@@ -204,7 +204,7 @@
         0.2159
       ],
       "match_score": 57,
-      "days_until_release": -2660,
+      "days_until_release": -2661,
       "triggers_email": false,
       "matched_tags": [
         "science-fantasy",
@@ -277,7 +277,7 @@
         0.1054
       ],
       "match_score": 54,
-      "days_until_release": -1610,
+      "days_until_release": -1611,
       "triggers_email": false,
       "matched_tags": [
         "solarpunk-futures",
@@ -353,7 +353,7 @@
         0.0931
       ],
       "match_score": 54,
-      "days_until_release": -959,
+      "days_until_release": -960,
       "triggers_email": false,
       "matched_tags": [
         "temporal-paradox",
@@ -428,7 +428,7 @@
         0.0799
       ],
       "match_score": 54,
-      "days_until_release": -784,
+      "days_until_release": -785,
       "triggers_email": false,
       "matched_tags": [
         "biopunk-ecology",
@@ -502,7 +502,7 @@
         0.1601
       ],
       "match_score": 58,
-      "days_until_release": -231,
+      "days_until_release": -232,
       "triggers_email": false,
       "matched_tags": [
         "cyberpunk-noir",
@@ -582,7 +582,7 @@
       ],
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -182,
+      "days_until_release": -183,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -661,7 +661,7 @@
       ],
       "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": -98,
+      "days_until_release": -99,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -737,7 +737,7 @@
         0.0509
       ],
       "match_score": 54,
-      "days_until_release": -98,
+      "days_until_release": -99,
       "triggers_email": false,
       "matched_tags": [
         "temporal-paradox",
@@ -812,7 +812,7 @@
       ],
       "match_score": 78,
       "tier": "core",
-      "days_until_release": -70,
+      "days_until_release": -71,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -887,7 +887,7 @@
       ],
       "match_score": 70,
       "tier": "core",
-      "days_until_release": -70,
+      "days_until_release": -71,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -963,7 +963,7 @@
       ],
       "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": -56,
+      "days_until_release": -57,
       "triggers_email": false,
       "matched_tags": [
         "space-opera",
@@ -1038,7 +1038,7 @@
       ],
       "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": -49,
+      "days_until_release": -50,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -1112,7 +1112,7 @@
       ],
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -49,
+      "days_until_release": -50,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -1188,7 +1188,7 @@
         -0.207
       ],
       "match_score": 58,
-      "days_until_release": -34,
+      "days_until_release": -35,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -1262,7 +1262,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": -28,
+      "days_until_release": -29,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -1339,7 +1339,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": -21,
+      "days_until_release": -22,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -1415,7 +1415,7 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/21/3e/29/213e298c-b58b-9431-f2bb-e271021a5daf/68a5a92d-cbdf-432f-97e6-f85e649bf9b6_cover_image.png/600x600bb.jpg",
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -19,
+      "days_until_release": -20,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -1640,7 +1640,7 @@
         0.1449
       ],
       "match_score": 60,
-      "days_until_release": 14,
+      "days_until_release": 13,
       "triggers_email": false,
       "matched_tags": [
         "space-opera",
@@ -1723,7 +1723,7 @@
       ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 37,
+      "days_until_release": 36,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -1809,7 +1809,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": 49,
+      "days_until_release": 48,
       "triggers_email": true,
       "matched_tags": [
         "political-imperial-sf",
@@ -1886,7 +1886,7 @@
         -0.0872
       ],
       "match_score": 58,
-      "days_until_release": 56,
+      "days_until_release": 55,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -1961,7 +1961,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 65,
+      "days_until_release": 64,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -1981,7 +1981,7 @@
       },
       "prediction": {
         "rating": 4.702,
-        "sd": 1.142,
+        "sd": 1.143,
         "pLike": 0.798,
         "utility": 0.902,
         "contributions": {
@@ -2041,7 +2041,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 84,
+      "days_until_release": 83,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -2060,7 +2060,7 @@
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.167,
+        "sd": 1.168,
         "pLike": 0.803,
         "utility": 0.946,
         "contributions": {
@@ -2123,7 +2123,7 @@
       "pages": 240,
       "match_score": 69,
       "tier": "core",
-      "days_until_release": 119,
+      "days_until_release": 118,
       "triggers_email": true,
       "matched_tags": [
         "near-future-tech",
@@ -2200,7 +2200,7 @@
         0.1781
       ],
       "match_score": 63,
-      "days_until_release": 133,
+      "days_until_release": 132,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -2282,7 +2282,7 @@
       "isbn": "9781668083222",
       "pages": 448,
       "match_score": 62,
-      "days_until_release": 133,
+      "days_until_release": 132,
       "triggers_email": false,
       "matched_tags": [
         "near-future-tech",
@@ -2354,7 +2354,7 @@
         -0.0696
       ],
       "match_score": 50,
-      "days_until_release": 135,
+      "days_until_release": 134,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -2434,7 +2434,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 147,
+      "days_until_release": 146,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -2513,7 +2513,7 @@
       ],
       "match_score": 62,
       "tier": "watchlist",
-      "days_until_release": 156,
+      "days_until_release": 155,
       "triggers_email": false,
       "matched_tags": [
         "near-future-tech",
@@ -2600,7 +2600,7 @@
       ],
       "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": 175,
+      "days_until_release": 174,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -2687,7 +2687,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 177,
+      "days_until_release": 176,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -2747,9 +2747,28 @@
       "source_name": "Penguin Random House / Knopf",
       "synopsis": "Epic fantasy, the conclusion to Navola: Davico di Regulai, blinded and on the run after his family's fall, uses a dragon's eye to see and builds strength in the Romiglia mountains to win back his legacy.",
       "url": "https://www.penguinrandomhouse.com/books/708883/dracchus-rising-by-paolo-bacigalupi/",
+      "embedding": [
+        0.0223,
+        0.2333,
+        0.1874,
+        0.1167,
+        0.2213,
+        -0.0422,
+        0.1001,
+        0.0029,
+        -0.1684,
+        0.1519,
+        0.1963,
+        -0.011,
+        0.1543,
+        -0.1351,
+        -0.0789,
+        -0.0255
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/7d/19/49/7d19494d-734e-6363-2009-eca4df42e439/9780593535080.d.jpg/600x600bb.jpg",
       "match_score": 64,
       "tier": "watchlist",
-      "days_until_release": 182,
+      "days_until_release": 181,
       "triggers_email": false,
       "matched_tags": [
         "political-imperial-sf",
@@ -2768,8 +2787,8 @@
       },
       "prediction": {
         "rating": 4.102,
-        "sd": 0.997,
-        "pLike": 0.638,
+        "sd": 1.001,
+        "pLike": 0.637,
         "utility": 0.302,
         "contributions": {
           "bias": 0.0,
@@ -2832,7 +2851,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 184,
+      "days_until_release": 183,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -2930,7 +2949,7 @@
         0.1176
       ],
       "match_score": 63,
-      "days_until_release": 203,
+      "days_until_release": 202,
       "triggers_email": false,
       "matched_tags": [
         "climate-sf",
@@ -3006,7 +3025,7 @@
         0.0839
       ],
       "match_score": 58,
-      "days_until_release": 217,
+      "days_until_release": 216,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -3078,7 +3097,7 @@
       ],
       "match_score": 76,
       "tier": "core",
-      "days_until_release": 222,
+      "days_until_release": 221,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3097,7 +3116,7 @@
       },
       "prediction": {
         "rating": 4.553,
-        "sd": 1.114,
+        "sd": 1.115,
         "pLike": 0.764,
         "utility": 0.753,
         "contributions": {
@@ -3158,7 +3177,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 226,
+      "days_until_release": 225,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3237,7 +3256,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": 238,
+      "days_until_release": 237,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3316,7 +3335,7 @@
         0.0261
       ],
       "match_score": 57,
-      "days_until_release": 245,
+      "days_until_release": 244,
       "triggers_email": false,
       "matched_tags": [
         "speculative-history",
@@ -3397,9 +3416,10 @@
           "changed_on": "2026-12-22"
         }
       ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/ab/36/65/ab366513-7521-6781-0a02-e4692c6e22f3/coverArt.ccad03.png/600x600bb.jpg",
       "match_score": 78,
       "tier": "core",
-      "days_until_release": 259,
+      "days_until_release": 258,
       "triggers_email": true,
       "matched_tags": [
         "science-fantasy",
@@ -3538,8 +3558,26 @@
       "source_name": "MIT Press Bookstore / FSG",
       "synopsis": "The fifth and final Southern Reach novel, returning to Area X after Annihilation, Authority, Acceptance and Absolution. No publisher synopsis yet.",
       "url": "https://mitpressbookstore.mit.edu/book/9780374622879",
+      "embedding": [
+        -0.1894,
+        -0.1428,
+        -0.0944,
+        0.1186,
+        0.0141,
+        0.0546,
+        -0.0677,
+        0.0384,
+        0.1417,
+        0.0061,
+        -0.1131,
+        -0.0255,
+        0.0661,
+        0.0926,
+        -0.0387,
+        0.0393
+      ],
       "match_score": 58,
-      "days_until_release": 294,
+      "days_until_release": 293,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -3556,8 +3594,8 @@
       },
       "prediction": {
         "rating": 3.939,
-        "sd": 0.979,
-        "pLike": 0.577,
+        "sd": 0.98,
+        "pLike": 0.576,
         "utility": 0.139,
         "contributions": {
           "bias": 0.0,

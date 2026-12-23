@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "today": "2026-12-22",
+  "today": "2026-12-23",
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "fingerprint": "7bc42e7f",
     "rating_mean": 3.8
   },
@@ -27,15 +27,6 @@
         "title": "Once Upon a Time on the Moon",
         "author": "Ian McDonald",
         "match_score": 80,
-        "missing": [
-          "cover"
-        ]
-      },
-      {
-        "id": "ann-leckie-by-a-whisker",
-        "title": "Little Truths",
-        "author": "Ann Leckie",
-        "match_score": 78,
         "missing": [
           "cover"
         ]
@@ -179,15 +170,6 @@
         "missing": [
           "pages",
           "isbn",
-          "cover"
-        ]
-      },
-      {
-        "id": "paolo-bacigalupi-dracchus-rising",
-        "title": "Dracchus Rising",
-        "author": "Paolo Bacigalupi",
-        "match_score": 64,
-        "missing": [
           "cover"
         ]
       },
@@ -597,7 +579,7 @@
       "isbn": 23,
       "synopsis": 0,
       "tags": 0,
-      "cover": 13,
+      "cover": 11,
       "author_aliases": 28,
       "author_wikidata": 28
     }
@@ -611,17 +593,17 @@
       {
         "tag": "hard-sf",
         "label": "Hard Science Fiction",
-        "draw": 0.6963,
+        "draw": 0.6954,
         "p_like": 0.5879,
         "utility": 0.1477,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 28
+        "catalogue_books": 29
       },
       {
         "tag": "climate-sf",
         "label": "Climate & Ecological SF",
-        "draw": 0.4919,
+        "draw": 0.4921,
         "p_like": 0.499,
         "utility": -0.0523,
         "utility_sd": 0.3905,
@@ -651,7 +633,7 @@
       {
         "tag": "post-human-ai",
         "label": "Post-Human & AI Minds",
-        "draw": 0.406,
+        "draw": 0.4059,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
@@ -661,7 +643,7 @@
       {
         "tag": "biopunk-ecology",
         "label": "Biopunk & Bio-Architecture",
-        "draw": 0.3603,
+        "draw": 0.3604,
         "p_like": 0.5259,
         "utility": 0.0077,
         "utility_sd": 0.3905,
@@ -691,12 +673,12 @@
       {
         "tag": "first-contact",
         "label": "First Contact",
-        "draw": 0.3503,
+        "draw": 0.3488,
         "p_like": 0.5437,
         "utility": 0.0477,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 18
+        "catalogue_books": 19
       },
       {
         "tag": "weird-slipstream",
@@ -711,7 +693,7 @@
       {
         "tag": "political-imperial-sf",
         "label": "Political & Imperial SF",
-        "draw": 0.2484,
+        "draw": 0.2483,
         "p_like": 0.5326,
         "utility": 0.0227,
         "utility_sd": 0.3905,
@@ -731,17 +713,17 @@
       {
         "tag": "space-opera",
         "label": "Grand Space Opera",
-        "draw": 0.2372,
+        "draw": 0.2368,
         "p_like": 0.5769,
         "utility": 0.1227,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 30
+        "catalogue_books": 31
       },
       {
         "tag": "near-future-tech",
         "label": "Near-Future Tech & Society",
-        "draw": 0.0597,
+        "draw": 0.0596,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
@@ -776,7 +758,7 @@
         "utility": -0.0273,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 15
+        "catalogue_books": 16
       }
     ],
     "authors": [
@@ -784,21 +766,21 @@
         "id": "neal-stephenson",
         "name": "Neal Stephenson",
         "tier": "core",
-        "draw": 1.2665,
+        "draw": 1.2653,
         "p_like": 0.6999,
         "utility": 0.5354,
-        "utility_sd": 0.7795,
-        "bits": 0.2274,
+        "utility_sd": 0.7794,
+        "bits": 0.2273,
         "tracked_books": 1
       },
       {
         "id": "kim-stanley-robinson",
         "name": "Kim Stanley Robinson",
         "tier": "core",
-        "draw": 1.2286,
+        "draw": 1.2275,
         "p_like": 0.7272,
         "utility": 0.6199,
-        "utility_sd": 0.767,
+        "utility_sd": 0.7669,
         "bits": 0.2179,
         "tracked_books": 1
       },
@@ -806,29 +788,29 @@
         "id": "peter-f-hamilton",
         "name": "Peter F. Hamilton",
         "tier": "core",
-        "draw": 1.1716,
+        "draw": 1.17,
         "p_like": 0.7773,
         "utility": 0.8093,
         "utility_sd": 0.7927,
-        "bits": 0.2172,
+        "bits": 0.2173,
         "tracked_books": 4
       },
       {
         "id": "andy-weir",
         "name": "Andy Weir",
         "tier": "core",
-        "draw": 1.0849,
-        "p_like": 0.7729,
+        "draw": 1.0817,
+        "p_like": 0.7728,
         "utility": 0.7521,
-        "utility_sd": 0.7133,
-        "bits": 0.1882,
+        "utility_sd": 0.7135,
+        "bits": 0.1883,
         "tracked_books": 0
       },
       {
         "id": "alastair-reynolds",
         "name": "Alastair Reynolds",
         "tier": "core",
-        "draw": 1.0819,
+        "draw": 1.0801,
         "p_like": 0.7716,
         "utility": 0.7933,
         "utility_sd": 0.8027,
@@ -839,32 +821,32 @@
         "id": "ted-chiang",
         "name": "Ted Chiang",
         "tier": "watchlist",
-        "draw": 0.9609,
+        "draw": 0.9578,
         "p_like": 0.6556,
         "utility": 0.3783,
-        "utility_sd": 0.7096,
-        "bits": 0.203,
+        "utility_sd": 0.7098,
+        "bits": 0.2031,
         "tracked_books": 0
       },
       {
         "id": "stephen-baxter",
         "name": "Stephen Baxter",
         "tier": "core",
-        "draw": 0.9443,
-        "p_like": 0.7742,
+        "draw": 0.9413,
+        "p_like": 0.7741,
         "utility": 0.802,
-        "utility_sd": 0.8008,
-        "bits": 0.2211,
+        "utility_sd": 0.8011,
+        "bits": 0.2212,
         "tracked_books": 1
       },
       {
         "id": "derek-kunsken",
         "name": "Derek Künsken",
         "tier": "watchlist",
-        "draw": 0.883,
+        "draw": 0.8811,
         "p_like": 0.7214,
         "utility": 0.5883,
-        "utility_sd": 0.7364,
+        "utility_sd": 0.7365,
         "bits": 0.2066,
         "tracked_books": 1
       }
@@ -883,11 +865,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2665,
+        "draw": 1.2653,
         "p_like": 0.6999,
         "utility": 0.5354,
-        "utility_sd": 0.7795,
-        "bits": 0.2274
+        "utility_sd": 0.7794,
+        "bits": 0.2273
       },
       {
         "kind": "author",
@@ -897,10 +879,10 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2286,
+        "draw": 1.2275,
         "p_like": 0.7272,
         "utility": 0.6199,
-        "utility_sd": 0.767,
+        "utility_sd": 0.7669,
         "bits": 0.2179
       },
       {
@@ -911,11 +893,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.1716,
+        "draw": 1.17,
         "p_like": 0.7773,
         "utility": 0.8093,
         "utility_sd": 0.7927,
-        "bits": 0.2172
+        "bits": 0.2173
       },
       {
         "kind": "author",
@@ -925,11 +907,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.0849,
-        "p_like": 0.7729,
+        "draw": 1.0817,
+        "p_like": 0.7728,
         "utility": 0.7521,
-        "utility_sd": 0.7133,
-        "bits": 0.1882
+        "utility_sd": 0.7135,
+        "bits": 0.1883
       },
       {
         "kind": "author",
@@ -939,7 +921,7 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.0819,
+        "draw": 1.0801,
         "p_like": 0.7716,
         "utility": 0.7933,
         "utility_sd": 0.8027,
@@ -953,11 +935,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.9609,
+        "draw": 0.9578,
         "p_like": 0.6556,
         "utility": 0.3783,
-        "utility_sd": 0.7096,
-        "bits": 0.203
+        "utility_sd": 0.7098,
+        "bits": 0.2031
       },
       {
         "kind": "author",
@@ -967,11 +949,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.9443,
-        "p_like": 0.7742,
+        "draw": 0.9413,
+        "p_like": 0.7741,
         "utility": 0.802,
-        "utility_sd": 0.8008,
-        "bits": 0.2211
+        "utility_sd": 0.8011,
+        "bits": 0.2212
       },
       {
         "kind": "author",
@@ -981,10 +963,10 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.883,
+        "draw": 0.8811,
         "p_like": 0.7214,
         "utility": 0.5883,
-        "utility_sd": 0.7364,
+        "utility_sd": 0.7365,
         "bits": 0.2066
       }
     ],
@@ -1117,13 +1099,13 @@
       "id": "ken-liu",
       "name": "Ken Liu",
       "rank": 13,
-      "score": 0.00333,
+      "score": 0.003222,
       "provenance": [
         {
           "via": "award:hugo",
           "label": "award hugo",
           "edge": "pedigree_of",
-          "share": 0.377
+          "share": 0.373
         },
         {
           "via": "award:nebula",
@@ -1135,7 +1117,7 @@
           "via": "award:locus",
           "label": "award locus",
           "edge": "pedigree_of",
-          "share": 0.21
+          "share": 0.214
         }
       ]
     },
@@ -1143,19 +1125,19 @@
       "id": "jo-walton",
       "name": "Jo Walton",
       "rank": 14,
-      "score": 0.002947,
+      "score": 0.002806,
       "provenance": [
         {
           "via": "award:hugo",
           "label": "award hugo",
           "edge": "pedigree_of",
-          "share": 0.426
+          "share": 0.428
         },
         {
           "via": "award:nebula",
           "label": "award nebula",
           "edge": "pedigree_of",
-          "share": 0.32
+          "share": 0.325
         },
         {
           "via": "book:jo-walton-sunlit-uplands",
@@ -1169,13 +1151,13 @@
       "id": "e-j-swift",
       "name": "E.J. Swift",
       "rank": 15,
-      "score": 0.002196,
+      "score": 0.00213,
       "provenance": [
         {
           "via": "award:bsfa",
           "label": "award bsfa",
           "edge": "pedigree_of",
-          "share": 0.479
+          "share": 0.482
         },
         {
           "via": "book:ej-swift-when-there-are-wolves-again",
@@ -1187,7 +1169,7 @@
           "via": "award:clarke",
           "label": "award clarke",
           "edge": "pedigree_of",
-          "share": 0.147
+          "share": 0.145
         }
       ]
     },
@@ -1195,7 +1177,7 @@
       "id": "robert-charles-wilson",
       "name": "Robert Charles Wilson",
       "rank": 16,
-      "score": 0.001866,
+      "score": 0.001784,
       "provenance": [
         {
           "via": "award:hugo",
@@ -1212,10 +1194,36 @@
       ]
     },
     {
+      "id": "jeff-vandermeer",
+      "name": "Jeff VanderMeer",
+      "rank": 17,
+      "score": 0.001449,
+      "provenance": [
+        {
+          "via": "award:nebula",
+          "label": "award nebula",
+          "edge": "pedigree_of",
+          "share": 0.63
+        },
+        {
+          "via": "book:jeff-vandermeer-from-an-antique-land",
+          "label": "book jeff-vandermeer-from-an-antique-land",
+          "edge": "written_by",
+          "share": 0.163
+        },
+        {
+          "via": "book:jeff-vandermeer-abdication",
+          "label": "book jeff-vandermeer-abdication",
+          "edge": "written_by",
+          "share": 0.108
+        }
+      ]
+    },
+    {
       "id": "vajra-chandrasekera",
       "name": "Vajra Chandrasekera",
-      "rank": 17,
-      "score": 0.00149,
+      "rank": 18,
+      "score": 0.001443,
       "provenance": [
         {
           "via": "award:nebula",
@@ -1238,36 +1246,10 @@
       ]
     },
     {
-      "id": "jeff-vandermeer",
-      "name": "Jeff VanderMeer",
-      "rank": 18,
-      "score": 0.001474,
-      "provenance": [
-        {
-          "via": "award:nebula",
-          "label": "award nebula",
-          "edge": "pedigree_of",
-          "share": 0.64
-        },
-        {
-          "via": "book:jeff-vandermeer-from-an-antique-land",
-          "label": "book jeff-vandermeer-from-an-antique-land",
-          "edge": "written_by",
-          "share": 0.245
-        },
-        {
-          "via": "award:world-fantasy",
-          "label": "award world-fantasy",
-          "edge": "pedigree_of",
-          "share": 0.115
-        }
-      ]
-    },
-    {
       "id": "kaliane-bradley",
       "name": "Kaliane Bradley",
       "rank": 19,
-      "score": 0.001149,
+      "score": 0.001135,
       "provenance": [
         {
           "via": "award:locus",
@@ -1293,7 +1275,7 @@
       "id": "tamsyn-muir",
       "name": "Tamsyn Muir",
       "rank": 20,
-      "score": 0.000892,
+      "score": 0.000881,
       "provenance": [
         {
           "via": "award:locus",
@@ -1311,8 +1293,8 @@
     }
   ],
   "announced_untracked": {
-    "generated": "2026-12-16",
-    "age_days": 6,
+    "generated": "2026-12-23",
+    "age_days": 0,
     "source": "openlibrary",
     "authors_checked": 36,
     "books": []
@@ -1455,8 +1437,8 @@
     }
   ],
   "backlist": {
-    "count": 9,
-    "pending": 9
+    "count": 10,
+    "pending": 10
   },
   "series_watch": [
     {

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T00:00:00+00:00",
-  "today": "2026-12-22",
+  "generated_at": "2026-12-23T00:00:00+00:00",
+  "today": "2026-12-23",
   "latest_run": {
     "date": "2026-12-22",
     "updates_found": 5,
@@ -103,7 +103,7 @@
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "fingerprint": "7bc42e7f"
   },
   "top_upcoming": [
@@ -153,7 +153,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 147,
+      "days_until_release": 146,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -237,7 +237,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 184,
+      "days_until_release": 183,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -315,7 +315,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 65,
+      "days_until_release": 64,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -335,7 +335,7 @@
       },
       "prediction": {
         "rating": 4.702,
-        "sd": 1.142,
+        "sd": 1.143,
         "pLike": 0.798,
         "utility": 0.902,
         "contributions": {
@@ -396,7 +396,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 84,
+      "days_until_release": 83,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -415,7 +415,7 @@
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.167,
+        "sd": 1.168,
         "pLike": 0.803,
         "utility": 0.946,
         "contributions": {
@@ -484,7 +484,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 177,
+      "days_until_release": 176,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -570,7 +570,7 @@
       ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 37,
+      "days_until_release": 36,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -652,9 +652,10 @@
           "changed_on": "2026-12-22"
         }
       ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/ab/36/65/ab366513-7521-6781-0a02-e4692c6e22f3/coverArt.ccad03.png/600x600bb.jpg",
       "match_score": 78,
       "tier": "core",
-      "days_until_release": 259,
+      "days_until_release": 258,
       "triggers_email": true,
       "matched_tags": [
         "science-fantasy",
@@ -732,7 +733,7 @@
       ],
       "match_score": 78,
       "tier": "core",
-      "days_until_release": -70,
+      "days_until_release": -71,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -888,7 +889,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 226,
+      "days_until_release": 225,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",

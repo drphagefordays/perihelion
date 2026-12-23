@@ -59,6 +59,7 @@ Published in the last year; added by `scripts/enrich.py --backlist` so the deck 
 
 | Predicted | Author | Title | Published | Source |
 | --- | --- | --- | --- | --- |
+| 4.4★ ± 1.0 | Adrian Tchaikovsky | Engines of Reason | 2026-09-01 | [Link](https://openlibrary.org/works/OL47233790W) |
 | 4.3★ ± 1.0 | Cory Doctorow | The Reverse Centaur’s Guide to Life After AI | 2026-06-23 | [Link](https://openlibrary.org/works/OL45648210W) |
 | 4.4★ ± 1.0 | Peter F. Hamilton | The Helium Sea | 2026-06-18 | [Link](https://openlibrary.org/works/OL45746322W) |
 | 4.1★ ± 1.0 | Martha Wells | Platform Decay | 2026-05-05 | [Link](https://openlibrary.org/works/OL44660267W) |

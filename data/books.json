@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-22T00:00:00+00:00",
+  "updated_at": "2026-12-23T10:53:54+00:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -316,7 +316,8 @@
           "date": "2027-09-14",
           "changed_on": "2026-12-22"
         }
-      ]
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/ab/36/65/ab366513-7521-6781-0a02-e4692c6e22f3/coverArt.ccad03.png/600x600bb.jpg"
     },
     {
       "id": "peter-f-hamilton-heavy-light",
@@ -2038,7 +2039,25 @@
       "imprint": "Farrar, Straus and Giroux",
       "source_name": "MIT Press Bookstore / FSG",
       "synopsis": "The fifth and final Southern Reach novel, returning to Area X after Annihilation, Authority, Acceptance and Absolution. No publisher synopsis yet.",
-      "url": "https://mitpressbookstore.mit.edu/book/9780374622879"
+      "url": "https://mitpressbookstore.mit.edu/book/9780374622879",
+      "embedding": [
+        -0.1894,
+        -0.1428,
+        -0.0944,
+        0.1186,
+        0.0141,
+        0.0546,
+        -0.0677,
+        0.0384,
+        0.1417,
+        0.0061,
+        -0.1131,
+        -0.0255,
+        0.0661,
+        0.0926,
+        -0.0387,
+        0.0393
+      ]
     },
     {
       "id": "paolo-bacigalupi-dracchus-rising",
@@ -2062,7 +2081,43 @@
       "imprint": "Knopf",
       "source_name": "Penguin Random House / Knopf",
       "synopsis": "Epic fantasy, the conclusion to Navola: Davico di Regulai, blinded and on the run after his family's fall, uses a dragon's eye to see and builds strength in the Romiglia mountains to win back his legacy.",
-      "url": "https://www.penguinrandomhouse.com/books/708883/dracchus-rising-by-paolo-bacigalupi/"
+      "url": "https://www.penguinrandomhouse.com/books/708883/dracchus-rising-by-paolo-bacigalupi/",
+      "embedding": [
+        0.0223,
+        0.2333,
+        0.1874,
+        0.1167,
+        0.2213,
+        -0.0422,
+        0.1001,
+        0.0029,
+        -0.1684,
+        0.1519,
+        0.1963,
+        -0.011,
+        0.1543,
+        -0.1351,
+        -0.0789,
+        -0.0255
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/7d/19/49/7d19494d-734e-6363-2009-eca4df42e439/9780593535080.d.jpg/600x600bb.jpg"
+    },
+    {
+      "id": "adrian-tchaikovsky-engines-of-reason",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Engines of Reason",
+      "release_date": "2026-09-01",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL47233790W",
+      "last_reported": "2026-12-23",
+      "ol_work": "OL47233790W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15770879-L.jpg",
+      "isbn13": "9781250388308"
     }
   ]
 }
