@@ -7,7 +7,7 @@ X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases
 X-WR-TIMEZONE:Europe/Berlin
 BEGIN:VEVENT
 UID:hannu-rajaniemi-the-quantum-thief@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20110510
 DTEND;VALUE=DATE:20110511
 SUMMARY:Book Release: The Quantum Thief — Hannu Rajaniemi
@@ -16,7 +16,7 @@ URL:https://books.apple.com/us/book/the-quantum-thief/id6670452215?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:tade-thompson-rosewater@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20171205
 DTEND;VALUE=DATE:20171206
 SUMMARY:Book Release: Rosewater — Tade Thompson
@@ -25,7 +25,7 @@ URL:https://books.apple.com/us/book/rosewater/id1315533442?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:tamsyn-muir-gideon-the-ninth@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20190910
 DTEND;VALUE=DATE:20190911
 SUMMARY:Book Release: Gideon the Ninth — Tamsyn Muir
@@ -34,7 +34,7 @@ URL:https://books.apple.com/us/book/gideon-the-ninth/id1437160599?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:ruthanna-emrys-a-half-built-garden@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20220726
 DTEND;VALUE=DATE:20220727
 SUMMARY:Book Release: A Half-Built Garden — Ruthanna Emrys
@@ -43,7 +43,7 @@ URL:https://books.apple.com/us/book/a-half-built-garden/id1581429832?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:kaliane-bradley-the-ministry-of-time@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20240507
 DTEND;VALUE=DATE:20240508
 SUMMARY:Book Release: The Ministry of Time — Kaliane Bradley
@@ -52,7 +52,7 @@ URL:https://books.apple.com/us/book/the-ministry-of-time/id6469519289?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:sue-burke-usurpation@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20241029
 DTEND;VALUE=DATE:20241030
 SUMMARY:Book Release: Usurpation — Sue Burke
@@ -61,7 +61,7 @@ URL:https://books.apple.com/us/book/usurpation/id6474972313?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:fonda-lee-the-last-contract-of-isako@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20260505
 DTEND;VALUE=DATE:20260506
 SUMMARY:Book Release: The Last Contract of Isako — Fonda Lee
@@ -70,7 +70,7 @@ URL:https://books.apple.com/us/book/the-last-contract-of-isako/id6751793805?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-green-city-wars@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20260623
 DTEND;VALUE=DATE:20260624
 SUMMARY:Book Release: Green City Wars — Adrian Tchaikovsky
@@ -78,17 +78,8 @@ DESCRIPTION:Predicted: 4.4★ ± 1.1 (CORE)\nIn a solar-powered city where anima
 URL:https://parnassusbooks.net/book/9781250290335
 END:VEVENT
 BEGIN:VEVENT
-UID:peter-watts-fold-catastrophes@perihelion.local
-DTSTAMP:20261223T000000Z
-DTSTART;VALUE=DATE:20260915
-DTEND;VALUE=DATE:20260916
-SUMMARY:Book Release: Fold Catastrophes — Peter Watts
-DESCRIPTION:Predicted: 4.5★ ± 1.2 (WATCHLIST)\nShort fiction collection gathering eleven hard-SF works by Peter Watts\, anchored by the original novelette Game Theory.\nMore info: https://www.rifters.com/
-URL:https://www.rifters.com/
-END:VEVENT
-BEGIN:VEVENT
 UID:emily-st-john-mandel-exit-party@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20260915
 DTEND;VALUE=DATE:20260916
 SUMMARY:Book Release: Exit Party — Emily St. John Mandel
@@ -96,26 +87,35 @@ DESCRIPTION:Predicted: 3.8★ ± 0.9 (DISCOVERED)\nInterwoven across eras and fr
 URL:https://books.apple.com/us/book/exit-party/id6756596166?uo=4
 END:VEVENT
 BEGIN:VEVENT
+UID:peter-watts-fold-catastrophes@perihelion.local
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20260922
+DTEND;VALUE=DATE:20260923
+SUMMARY:Book Release: Fold Catastrophes — Peter Watts
+DESCRIPTION:Predicted: 4.4★ ± 1.2 (WATCHLIST)\nShort fiction collection gathering eleven hard-SF works by Peter Watts\, anchored by the original novelette Game Theory.\nMore info: https://tachyonpublications.com/product/fold-catastrophes/
+URL:https://tachyonpublications.com/product/fold-catastrophes/
+END:VEVENT
+BEGIN:VEVENT
 UID:becky-chambers-as-you-wake-break-the-shell@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261013
 DTEND;VALUE=DATE:20261014
 SUMMARY:Book Release: As You Wake\, Break the Shell — Becky Chambers
-DESCRIPTION:Predicted: 4.6★ ± 1.1 (CORE)\nA standalone science fiction novel from Becky Chambers released in October 2026.\nMore info: https://www.otherscribbles.com/
-URL:https://www.otherscribbles.com/
+DESCRIPTION:Predicted: 4.5★ ± 1.1 (CORE)\nA standalone science fiction novel from Becky Chambers released in October 2026.\nMore info: https://bookshop.org/p/books/as-you-wake-break-the-shell-a-novel-becky-chambers/b6777f7965f00b29
+URL:https://bookshop.org/p/books/as-you-wake-break-the-shell-a-novel-becky-chambers/b6777f7965f00b29
 END:VEVENT
 BEGIN:VEVENT
 UID:neal-stephenson-d-heavy-water@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261013
 DTEND;VALUE=DATE:20261014
 SUMMARY:Book Release: D: Heavy Water — Neal Stephenson
-DESCRIPTION:Predicted: 4.3★ ± 1.1 (CORE)\nBook 2 of the Bomb Light series following Polostan\, continuing Stephenson's atomic-age historical espionage and scientific thriller.\nMore info: https://www.nealstephenson.com/
-URL:https://www.nealstephenson.com/
+DESCRIPTION:Predicted: 4.3★ ± 1.1 (CORE)\nBook 2 of the Bomb Light series following Polostan\, continuing Stephenson's atomic-age historical espionage and scientific thriller.\nMore info: https://bulkbookstore.com/d-heavy-water-9780062839732
+URL:https://bulkbookstore.com/d-heavy-water-9780062839732
 END:VEVENT
 BEGIN:VEVENT
 UID:yoon-ha-lee-code-codex@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261027
 DTEND;VALUE=DATE:20261028
 SUMMARY:Book Release: Code & Codex — Yoon Ha Lee
@@ -124,25 +124,25 @@ URL:https://www.yoonhalee.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:derek-k-nsken-the-quantum-dawn@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Book Release: The Quantum Dawn — Derek Künsken
-DESCRIPTION:Predicted: 4.4★ ± 1.1 (WATCHLIST)\nVolume 4 of the Quantum Evolution series\, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.\nMore info: https://www.simonandschuster.com/
-URL:https://www.simonandschuster.com/
+DESCRIPTION:Predicted: 4.4★ ± 1.1 (WATCHLIST)\nVolume 4 of the Quantum Evolution series\, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.\nMore info: https://www.simonandschuster.ca/books/The-Quantum-Dawn/Derek-Kunsken/The-Quantum-Evolution/9781837862207
+URL:https://www.simonandschuster.ca/books/The-Quantum-Dawn/Derek-Kunsken/The-Quantum-Evolution/9781837862207
 END:VEVENT
 BEGIN:VEVENT
 UID:john-scalzi-monsters-of-ohio@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Book Release: Monsters of Ohio — John Scalzi
-DESCRIPTION:Predicted: 4.4★ ± 1.1 (CORE)\nStandalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.\nMore info: https://whatever.scalzi.com/
-URL:https://whatever.scalzi.com/
+DESCRIPTION:Predicted: 4.4★ ± 1.1 (CORE)\nStandalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.\nMore info: https://bookshop.org/p/books/monsters-of-ohio-john-scalzi/c1bda044b1280ba5
+URL:https://bookshop.org/p/books/monsters-of-ohio-john-scalzi/c1bda044b1280ba5
 END:VEVENT
 BEGIN:VEVENT
 UID:jeff-vandermeer-from-an-antique-land@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261118
 DTEND;VALUE=DATE:20261119
 SUMMARY:Book Release: From an Antique Land — Jeff VanderMeer
@@ -151,25 +151,25 @@ URL:https://books.apple.com/us/book/from-an-antique-land/id6829802007?uo=4
 END:VEVENT
 BEGIN:VEVENT
 UID:christopher-ruocchio-songs-of-the-sun-eater@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261124
 DTEND;VALUE=DATE:20261125
 SUMMARY:Book Release: Songs of the Sun Eater — Christopher Ruocchio
-DESCRIPTION:Predicted: 4.5★ ± 1.1 (CORE)\nExpanded Sun Eater universe collection bringing together tales set across the Sollan Empire.\nMore info: https://www.sollanempire.com/
-URL:https://www.sollanempire.com/
+DESCRIPTION:Predicted: 4.5★ ± 1.1 (CORE)\nExpanded Sun Eater universe collection bringing together tales set across the Sollan Empire.\nMore info: https://www.penguinrandomhouse.com/books/839443/songs-of-the-sun-eater-by-christopher-ruocchio/9780756421502/
+URL:https://www.penguinrandomhouse.com/books/839443/songs-of-the-sun-eater-by-christopher-ruocchio/9780756421502/
 END:VEVENT
 BEGIN:VEVENT
 UID:kim-stanley-robinson-the-best-journey-in-the-world-an-antarctic-story@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Book Release: The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson
-DESCRIPTION:Predicted: 4.6★ ± 1.1 (CORE)\nJust released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions\, landscape\, and climate history.\nMore info: https://www.kimstanleyrobinson.info/
-URL:https://www.kimstanleyrobinson.info/
+DESCRIPTION:Predicted: 4.6★ ± 1.1 (CORE)\nJust released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions\, landscape\, and climate history.\nMore info: https://www.hachettebookgroup.com/titles/kim-stanley-robinson/the-best-journey-in-the-world/9780316570725/
+URL:https://www.hachettebookgroup.com/titles/kim-stanley-robinson/the-best-journey-in-the-world/9780316570725/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-best-of-adrian-tchaikovsky@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
 SUMMARY:Book Release: The Best of Adrian Tchaikovsky — Adrian Tchaikovsky
@@ -178,7 +178,7 @@ URL:https://archwaybookshop.co.uk/products/9781035930241
 END:VEVENT
 BEGIN:VEVENT
 UID:r-j-barker-beasts-of-the-wild-black@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:Book Release: Beasts of the Wild Black — R.J. Barker
@@ -186,8 +186,17 @@ DESCRIPTION:Predicted: 4.0★ ± 1.0 (DISCOVERED)\nCollected edition of three de
 URL:https://www.barnesandnoble.com/w/beasts-of-the-wild-black-rj-barker/1149823583
 END:VEVENT
 BEGIN:VEVENT
+UID:forrest-brazeal-paradox-inc@perihelion.local
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Book Release: Paradox Inc. — Forrest Brazeal
+DESCRIPTION:Predicted: 3.8★ ± 0.9 (DISCOVERED)\nA satirical oral history of the time-travel bubble: Silicon Valley builds a personal time machine\, companies rush to profit\, and three reluctant heroes try to save reality before it bursts.\nMore info: https://penguinrandomhouse.com/books/804413/paradox-inc-by-forrest-brazeal
+URL:https://penguinrandomhouse.com/books/804413/paradox-inc-by-forrest-brazeal
+END:VEVENT
+BEGIN:VEVENT
 UID:alastair-reynolds-merlin-s-way@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
@@ -196,7 +205,7 @@ URL:https://store.gollancz.co.uk/products/merlins-way
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270209
 DTEND;VALUE=DATE:20270210
 SUMMARY:Book Release: The Grave of Perfection — Adrian Tchaikovsky
@@ -205,7 +214,7 @@ URL:https://www.netgalley.com/catalog/book/889013
 END:VEVENT
 BEGIN:VEVENT
 UID:m-r-carey-orpheus@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270216
 DTEND;VALUE=DATE:20270217
 SUMMARY:Book Release: Orpheus — M.R. Carey
@@ -214,16 +223,16 @@ URL:https://www.hachettebookgroup.com/titles/m-r-carey/orpheus/9780316595520/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-odysseus-rising@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270225
 DTEND;VALUE=DATE:20270226
 SUMMARY:Book Release: Odysseus Rising — Adrian Tchaikovsky
-DESCRIPTION:Predicted: 4.7★ ± 1.1 (CORE)\nSci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes\, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+DESCRIPTION:Predicted: 4.7★ ± 1.1 (CORE)\nSci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes\, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.\nMore info: https://adriantchaikovsky.com/
+URL:https://adriantchaikovsky.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-eighth-face@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270316
 DTEND;VALUE=DATE:20270317
 SUMMARY:Book Release: The Eighth Face — Adrian Tchaikovsky
@@ -232,7 +241,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270420
 DTEND;VALUE=DATE:20270421
 SUMMARY:Book Release: Unauthorized Bread: A Radicalized Graphic Novel — Cory Doctorow
@@ -241,7 +250,7 @@ URL:https://parnassusbooks.net/book/9781250620682
 END:VEVENT
 BEGIN:VEVENT
 UID:robert-charles-wilson-forty-million-summers@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270504
 DTEND;VALUE=DATE:20270505
 SUMMARY:Book Release: Forty Million Summers — Robert Charles Wilson
@@ -250,7 +259,7 @@ URL:https://tachyonpublications.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:ken-liu-what-birds-have-vanished@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270504
 DTEND;VALUE=DATE:20270505
 SUMMARY:Book Release: What Birds Have Vanished — Ken Liu
@@ -259,7 +268,7 @@ URL:https://www.simonandschuster.ca/books/What-Birds-Have-Vanished/Ken-Liu/A-Jul
 END:VEVENT
 BEGIN:VEVENT
 UID:kaliane-bradley-a-visit-to-the-husband-archive@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270506
 DTEND;VALUE=DATE:20270507
 SUMMARY:Book Release: A Visit to the Husband Archive — Kaliane Bradley
@@ -268,7 +277,7 @@ URL:https://www.hachette.co.uk/titles/kaliane-bradley/a-visit-to-the-husband-arc
 END:VEVENT
 BEGIN:VEVENT
 UID:james-s-a-corey-silence@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270518
 DTEND;VALUE=DATE:20270519
 SUMMARY:Book Release: Silence — James S. A. Corey
@@ -277,7 +286,7 @@ URL:https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/97803165753
 END:VEVENT
 BEGIN:VEVENT
 UID:ray-nayler-the-disintegration-loops@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270527
 DTEND;VALUE=DATE:20270528
 SUMMARY:Book Release: The Disintegration Loops — Ray Nayler
@@ -286,7 +295,7 @@ URL:https://www.hachette.co.uk/titles/ray-nayler/the-disintegration-loops/978139
 END:VEVENT
 BEGIN:VEVENT
 UID:peter-watts-gremlin@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270615
 DTEND;VALUE=DATE:20270616
 SUMMARY:Book Release: Gremlin — Peter Watts
@@ -295,7 +304,7 @@ URL:https://www.netgalley.com/catalog/book/910425
 END:VEVENT
 BEGIN:VEVENT
 UID:ian-mcdonald-once-upon-a-time-on-the-moon@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270617
 DTEND;VALUE=DATE:20270618
 SUMMARY:Book Release: Once Upon a Time on the Moon — Ian McDonald
@@ -304,7 +313,7 @@ URL:https://www.hachette.co.uk/titles/ian-mcdonald/once-upon-a-time-on-the-moon/
 END:VEVENT
 BEGIN:VEVENT
 UID:paolo-bacigalupi-dracchus-rising@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270622
 DTEND;VALUE=DATE:20270623
 SUMMARY:Book Release: Dracchus Rising — Paolo Bacigalupi
@@ -313,7 +322,7 @@ URL:https://www.penguinrandomhouse.com/books/708883/dracchus-rising-by-paolo-bac
 END:VEVENT
 BEGIN:VEVENT
 UID:stephen-baxter-galaxy-engines@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270624
 DTEND;VALUE=DATE:20270625
 SUMMARY:Book Release: Galaxy Engines — Stephen Baxter
@@ -322,16 +331,25 @@ URL:https://www.stephen-baxter.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:e-j-swift-when-there-are-wolves-again@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270713
 DTEND;VALUE=DATE:20270714
 SUMMARY:Book Release: When There Are Wolves Again — E.J. Swift
-DESCRIPTION:Predicted: 4.1★ ± 1.0 (DISCOVERED)\nNorth American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.\nMore info: https://www.hachettebookgroup.com/
-URL:https://www.hachettebookgroup.com/
+DESCRIPTION:Predicted: 4.1★ ± 1.0 (DISCOVERED)\nNorth American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.\nMore info: https://www.hachettebookgroup.com/titles/e-j-swift/when-there-are-wolves-again/9780316619806/
+URL:https://www.hachettebookgroup.com/titles/e-j-swift/when-there-are-wolves-again/9780316619806/
+END:VEVENT
+BEGIN:VEVENT
+UID:yume-kitasei-envoy@perihelion.local
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:Book Release: Envoy — Yume Kitasei
+DESCRIPTION:Predicted: 3.9★ ± 0.9 (DISCOVERED)\nTen years after an alien spacecraft appeared at the edge of the solar system\, the five estranged astronauts sent to make first contact become targets of an assassination plot.\nMore info: https://www.kobo.com/gr/en/ebook/envoy-9
+URL:https://www.kobo.com/gr/en/ebook/envoy-9
 END:VEVENT
 BEGIN:VEVENT
 UID:vajra-chandrasekera-hero-come-home@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270727
 DTEND;VALUE=DATE:20270728
 SUMMARY:Book Release: Hero Come Home — Vajra Chandrasekera
@@ -339,17 +357,8 @@ DESCRIPTION:Predicted: 3.9★ ± 0.9 (DISCOVERED)\nStruck by lightning while rep
 URL:https://books.apple.com/us/book/hero-come-home/id6804717679?uo=4
 END:VEVENT
 BEGIN:VEVENT
-UID:adrian-tchaikovsky-the-last-song-of-ash@perihelion.local
-DTSTAMP:20261223T000000Z
-DTSTART;VALUE=DATE:20270801
-DTEND;VALUE=DATE:20270802
-SUMMARY:Book Release: The Last Song of Ash — Adrian Tchaikovsky
-DESCRIPTION:Predicted: 4.6★ ± 1.1 (CORE)\nA debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash\, where dangerous magic is almost gone.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-END:VEVENT
-BEGIN:VEVENT
 UID:adrian-tchaikovsky-reynard-triumphant@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270805
 DTEND;VALUE=DATE:20270806
 SUMMARY:Book Release: Reynard Triumphant — Adrian Tchaikovsky
@@ -358,7 +367,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:christopher-ruocchio-sins-of-the-sun-eater@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270817
 DTEND;VALUE=DATE:20270818
 SUMMARY:Book Release: Sins of the Sun Eater — Christopher Ruocchio
@@ -366,8 +375,17 @@ DESCRIPTION:Predicted: 4.5★ ± 1.1 (CORE)\nEighteen tales from the Sun Eater u
 URL:https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/
 END:VEVENT
 BEGIN:VEVENT
+UID:adrian-tchaikovsky-last-song-of-ash@perihelion.local
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270824
+DTEND;VALUE=DATE:20270825
+SUMMARY:Book Release: Last Song of Ash — Adrian Tchaikovsky
+DESCRIPTION:Predicted: 4.4★ ± 1.0 (CORE)\nA debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash\, where dangerous magic is almost gone.\nMore info: https://snowlockbooks.com/products/last-song-of-ash
+URL:https://snowlockbooks.com/products/last-song-of-ash
+END:VEVENT
+BEGIN:VEVENT
 UID:jo-walton-sunlit-uplands@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270824
 DTEND;VALUE=DATE:20270825
 SUMMARY:Book Release: Sunlit Uplands — Jo Walton
@@ -376,7 +394,7 @@ URL:https://bookshop.org/p/books/sunlit-uplands-jo-walton/c7c61ad066c82a4c
 END:VEVENT
 BEGIN:VEVENT
 UID:ann-leckie-little-truths@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270907
 DTEND;VALUE=DATE:20270908
 SUMMARY:Book Release: Little Truths — Ann Leckie
@@ -384,8 +402,17 @@ DESCRIPTION:Predicted: 4.5★ ± 1.0 (CORE)\nFantasy mystery: Adrihel\, an orpha
 URL:https://www.penguinrandomhouse.com/books/860065/little-truths-by-ann-leckie/
 END:VEVENT
 BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-expert-system-s-fall@perihelion.local
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270928
+DTEND;VALUE=DATE:20270929
+SUMMARY:Book Release: The Expert System's Fall — Adrian Tchaikovsky
+DESCRIPTION:Predicted: 4.4★ ± 1.1 (CORE)\nThe third and last Expert System novella: Handry's work keeping the peace between villages\, the Order and the beasts starts to fail as the Brakkers leave their territories and villages are marked for destruction. Tor UK collects all three novellas as The Expert System Cycle on 2027-09-30.\nMore info: https://newbooksalert.com/book/the-expert-systems-fall-expert-systems-brother-3/
+URL:https://newbooksalert.com/book/the-expert-systems-fall-expert-systems-brother-3/
+END:VEVENT
+BEGIN:VEVENT
 UID:jeff-vandermeer-abdication@perihelion.local
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20271012
 DTEND;VALUE=DATE:20271013
 SUMMARY:Book Release: Abdication — Jeff VanderMeer

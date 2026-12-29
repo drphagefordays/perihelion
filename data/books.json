@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-23T10:53:54+00:00",
+  "updated_at": "2026-12-29T00:00:00+00:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -239,18 +239,17 @@
       "id": "adrian-tchaikovsky-the-last-song-of-ash",
       "author": "Adrian Tchaikovsky",
       "author_id": "adrian-tchaikovsky",
-      "title": "The Last Song of Ash",
-      "release_date": "2027-08-01",
-      "status": "New Announcement",
+      "title": "Last Song of Ash",
+      "release_date": "2027-08-24",
+      "status": "Date Updated",
       "tags": [
-        "space-opera",
-        "alien-biology-uplift"
+        "science-fantasy"
       ],
       "awards": [],
-      "imprint": "Tor",
-      "source_name": "Tor Publishing Group",
+      "imprint": "Tordotcom",
+      "source_name": "Snowlock Books / Tordotcom",
       "synopsis": "A debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash, where dangerous magic is almost gone.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "url": "https://snowlockbooks.com/products/last-song-of-ash",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg",
       "embedding": [
@@ -270,6 +269,14 @@
         -0.0306,
         -0.1113,
         0.2802
+      ],
+      "pages": 160,
+      "isbn": "9781250495532",
+      "release_history": [
+        {
+          "date": "2027-08-01",
+          "changed_on": "2026-12-29"
+        }
       ]
     },
     {
@@ -464,7 +471,7 @@
       "imprint": "Little, Brown",
       "source_name": "Kim Stanley Robinson Info",
       "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
-      "url": "https://www.kimstanleyrobinson.info/",
+      "url": "https://www.hachettebookgroup.com/titles/kim-stanley-robinson/the-best-journey-in-the-world/9780316570725/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg",
       "embedding": [
@@ -484,15 +491,17 @@
         0.3249,
         -0.0765,
         -0.0196
-      ]
+      ],
+      "pages": 448,
+      "isbn": "9780316570725"
     },
     {
       "id": "peter-watts-fold-catastrophes",
       "author": "Peter Watts",
       "author_id": "peter-watts",
       "title": "Fold Catastrophes",
-      "release_date": "2026-09-15",
-      "status": "Recent (90d)",
+      "release_date": "2026-09-22",
+      "status": "Published",
       "tags": [
         "hard-sf",
         "first-contact",
@@ -502,10 +511,10 @@
       "awards": [
         "Hugo"
       ],
-      "imprint": "Subterranean",
-      "source_name": "90-Day Sweep",
+      "imprint": "Tachyon",
+      "source_name": "Tachyon Publications",
       "synopsis": "Short fiction collection gathering eleven hard-SF works by Peter Watts, anchored by the original novelette Game Theory.",
-      "url": "https://www.rifters.com/",
+      "url": "https://tachyonpublications.com/product/fold-catastrophes/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg",
       "embedding": [
@@ -525,6 +534,14 @@
         0.2259,
         -0.2219,
         0.0859
+      ],
+      "pages": 352,
+      "isbn": "9781616964672",
+      "release_history": [
+        {
+          "date": "2026-09-15",
+          "changed_on": "2026-12-29"
+        }
       ]
     },
     {
@@ -545,7 +562,7 @@
       "imprint": "William Morrow",
       "source_name": "Neal Stephenson / Publisher",
       "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
-      "url": "https://www.nealstephenson.com/",
+      "url": "https://bulkbookstore.com/d-heavy-water-9780062839732",
       "last_reported": "2026-12-08",
       "embedding": [
         -0.526,
@@ -564,7 +581,9 @@
         -0.1456,
         -0.2022,
         0.0134
-      ]
+      ],
+      "pages": 448,
+      "isbn": "9780062839732"
     },
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -581,10 +600,10 @@
       "awards": [
         "Hugo"
       ],
-      "imprint": "Tor",
+      "imprint": "Harper Voyager",
       "source_name": "90-Day Sweep",
       "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
-      "url": "https://www.otherscribbles.com/",
+      "url": "https://bookshop.org/p/books/as-you-wake-break-the-shell-a-novel-becky-chambers/b6777f7965f00b29",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
       "embedding": [
@@ -604,7 +623,9 @@
         0.0016,
         0.0859,
         0.316
-      ]
+      ],
+      "pages": 480,
+      "isbn": "9780062936066"
     },
     {
       "id": "yoon-ha-lee-code-and-codex",
@@ -661,7 +682,7 @@
       "imprint": "Tor",
       "source_name": "Pan Macmillan / Tor",
       "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
-      "url": "https://whatever.scalzi.com/",
+      "url": "https://bookshop.org/p/books/monsters-of-ohio-john-scalzi/c1bda044b1280ba5",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg",
       "embedding": [
@@ -681,7 +702,9 @@
         -0.2397,
         0.1012,
         -0.1927
-      ]
+      ],
+      "pages": 272,
+      "isbn": "9780765389039"
     },
     {
       "id": "derek-kunsken-the-quantum-dawn",
@@ -701,7 +724,7 @@
       "imprint": "Solaris",
       "source_name": "Simon & Schuster / Solaris",
       "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.",
-      "url": "https://www.simonandschuster.com/",
+      "url": "https://www.simonandschuster.ca/books/The-Quantum-Dawn/Derek-Kunsken/The-Quantum-Evolution/9781837862207",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg",
       "embedding": [
@@ -721,7 +744,9 @@
         -0.3741,
         0.2279,
         -0.1831
-      ]
+      ],
+      "pages": 400,
+      "isbn": "9781837862207"
     },
     {
       "id": "christopher-ruocchio-songs-of-the-sun-eater",
@@ -740,7 +765,7 @@
       "imprint": "DAW",
       "source_name": "Penguin Random House",
       "synopsis": "Expanded Sun Eater universe collection bringing together tales set across the Sollan Empire.",
-      "url": "https://www.sollanempire.com/",
+      "url": "https://www.penguinrandomhouse.com/books/839443/songs-of-the-sun-eater-by-christopher-ruocchio/9780756421502/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg",
       "embedding": [
@@ -760,7 +785,9 @@
         -0.2753,
         -0.0585,
         0.1218
-      ]
+      ],
+      "pages": 304,
+      "isbn": "9780756421502"
     },
     {
       "id": "gareth-l-powell-downdraft",
@@ -824,7 +851,7 @@
       "imprint": "Audible Originals",
       "source_name": "Audible UK",
       "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "url": "https://adriantchaikovsky.com/",
       "last_reported": "2026-12-08",
       "embedding": [
         -0.1259,
@@ -1170,7 +1197,7 @@
       "imprint": "Orbit",
       "source_name": "Orbit Books US",
       "synopsis": "North American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.",
-      "url": "https://www.hachettebookgroup.com/",
+      "url": "https://www.hachettebookgroup.com/titles/e-j-swift/when-there-are-wolves-again/9780316619806/",
       "last_reported": "2026-12-08",
       "honors": [
         {
@@ -1209,7 +1236,8 @@
         0.0642,
         0.0234,
         0.1176
-      ]
+      ],
+      "pages": 304
     },
     {
       "id": "rj-barker-beasts-of-the-wild-black",
@@ -2118,6 +2146,62 @@
       "ol_work": "OL47233790W",
       "cover_url": "https://covers.openlibrary.org/b/id/15770879-L.jpg",
       "isbn13": "9781250388308"
+    },
+    {
+      "id": "adrian-tchaikovsky-the-expert-systems-fall",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Expert System's Fall",
+      "series": "Expert System",
+      "series_number": 3,
+      "release_date": "2027-09-28",
+      "status": "New Announcement",
+      "tags": [
+        "alien-biology-uplift",
+        "post-human-ai"
+      ],
+      "awards": [],
+      "source_name": "New Books Alert",
+      "synopsis": "The third and last Expert System novella: Handry's work keeping the peace between villages, the Order and the beasts starts to fail as the Brakkers leave their territories and villages are marked for destruction. Tor UK collects all three novellas as The Expert System Cycle on 2027-09-30.",
+      "url": "https://newbooksalert.com/book/the-expert-systems-fall-expert-systems-brother-3/"
+    },
+    {
+      "id": "yume-kitasei-envoy",
+      "author": "Yume Kitasei",
+      "author_id": "yume-kitasei",
+      "title": "Envoy",
+      "tier": "discovered",
+      "release_date": "2027-07-20",
+      "status": "New Announcement",
+      "tags": [
+        "first-contact",
+        "near-future-tech"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Kobo / Tor Books",
+      "synopsis": "Ten years after an alien spacecraft appeared at the edge of the solar system, the five estranged astronauts sent to make first contact become targets of an assassination plot.",
+      "url": "https://www.kobo.com/gr/en/ebook/envoy-9"
+    },
+    {
+      "id": "forrest-brazeal-paradox-inc",
+      "author": "Forrest Brazeal",
+      "author_id": "forrest-brazeal",
+      "title": "Paradox Inc.",
+      "tier": "discovered",
+      "release_date": "2027-01-05",
+      "status": "New Announcement",
+      "pages": 384,
+      "isbn": "9798217094561",
+      "tags": [
+        "temporal-paradox",
+        "near-future-tech"
+      ],
+      "awards": [],
+      "imprint": "Ballantine",
+      "source_name": "Penguin Random House / Ballantine",
+      "synopsis": "A satirical oral history of the time-travel bubble: Silicon Valley builds a personal time machine, companies rush to profit, and three reluctant heroes try to save reality before it bursts.",
+      "url": "https://penguinrandomhouse.com/books/804413/paradox-inc-by-forrest-brazeal"
     }
   ]
 }
