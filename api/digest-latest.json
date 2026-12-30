@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T00:00:00+00:00",
-  "today": "2026-12-29",
+  "generated_at": "2026-12-30T00:00:00+00:00",
+  "today": "2026-12-30",
   "latest_run": {
     "date": "2026-12-29",
     "updates_found": 12,
@@ -125,7 +125,7 @@
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "fingerprint": "7bc42e7f"
   },
   "top_upcoming": [
@@ -175,7 +175,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 140,
+      "days_until_release": 139,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -263,7 +263,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 170,
+      "days_until_release": 169,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -348,7 +348,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 177,
+      "days_until_release": 176,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -426,7 +426,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 58,
+      "days_until_release": 57,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -507,7 +507,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 77,
+      "days_until_release": 76,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -592,7 +592,7 @@
       ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 30,
+      "days_until_release": 29,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -677,7 +677,7 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/ab/36/65/ab366513-7521-6781-0a02-e4692c6e22f3/coverArt.ccad03.png/600x600bb.jpg",
       "match_score": 78,
       "tier": "core",
-      "days_until_release": 252,
+      "days_until_release": 251,
       "triggers_email": true,
       "matched_tags": [
         "science-fantasy",
@@ -834,7 +834,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 219,
+      "days_until_release": 218,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -915,7 +915,7 @@
       "isbn": "9780062936066",
       "match_score": 77,
       "tier": "core",
-      "days_until_release": -77,
+      "days_until_release": -78,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",

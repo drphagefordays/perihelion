@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-29T00:00:00+00:00",
+  "updated_at": "2026-12-30T11:16:20+00:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -583,7 +583,8 @@
         0.0134
       ],
       "pages": 448,
-      "isbn": "9780062839732"
+      "isbn": "9780062839732",
+      "cover_url": "https://covers.openlibrary.org/b/isbn/9780062839732-L.jpg"
     },
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -2163,7 +2164,26 @@
       "awards": [],
       "source_name": "New Books Alert",
       "synopsis": "The third and last Expert System novella: Handry's work keeping the peace between villages, the Order and the beasts starts to fail as the Brakkers leave their territories and villages are marked for destruction. Tor UK collects all three novellas as The Expert System Cycle on 2027-09-30.",
-      "url": "https://newbooksalert.com/book/the-expert-systems-fall-expert-systems-brother-3/"
+      "url": "https://newbooksalert.com/book/the-expert-systems-fall-expert-systems-brother-3/",
+      "embedding": [
+        0.038,
+        -0.0173,
+        0.2336,
+        0.0441,
+        -0.1307,
+        0.2022,
+        0.0465,
+        -0.0264,
+        0.012,
+        -0.1714,
+        -0.0937,
+        0.0342,
+        -0.0303,
+        0.1416,
+        -0.0695,
+        -0.06
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/61/9c/65/619c65d1-2d46-302c-027f-6a00105815e4/9781250388322.jpg/600x600bb.jpg"
     },
     {
       "id": "yume-kitasei-envoy",
@@ -2181,7 +2201,26 @@
       "imprint": "Tor",
       "source_name": "Kobo / Tor Books",
       "synopsis": "Ten years after an alien spacecraft appeared at the edge of the solar system, the five estranged astronauts sent to make first contact become targets of an assassination plot.",
-      "url": "https://www.kobo.com/gr/en/ebook/envoy-9"
+      "url": "https://www.kobo.com/gr/en/ebook/envoy-9",
+      "embedding": [
+        0.2761,
+        0.1286,
+        -0.2514,
+        0.1835,
+        -0.0498,
+        -0.2711,
+        -0.0588,
+        0.0036,
+        0.0268,
+        -0.0833,
+        -0.0708,
+        -0.2051,
+        0.0408,
+        0.1732,
+        0.0961,
+        -0.1257
+      ],
+      "cover_url": "https://covers.openlibrary.org/b/id/15247810-L.jpg"
     },
     {
       "id": "forrest-brazeal-paradox-inc",
@@ -2201,7 +2240,42 @@
       "imprint": "Ballantine",
       "source_name": "Penguin Random House / Ballantine",
       "synopsis": "A satirical oral history of the time-travel bubble: Silicon Valley builds a personal time machine, companies rush to profit, and three reluctant heroes try to save reality before it bursts.",
-      "url": "https://penguinrandomhouse.com/books/804413/paradox-inc-by-forrest-brazeal"
+      "url": "https://penguinrandomhouse.com/books/804413/paradox-inc-by-forrest-brazeal",
+      "embedding": [
+        0.1638,
+        -0.1957,
+        -0.0279,
+        -0.121,
+        -0.0311,
+        0.0938,
+        -0.0462,
+        0.1013,
+        0.0851,
+        -0.3228,
+        -0.0011,
+        -0.1456,
+        0.008,
+        -0.0787,
+        0.1254,
+        -0.186
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/e7/10/0f/e7100f1c-014b-fce0-7c8b-d5c95dff563f/9798217094578.d.jpg/600x600bb.jpg"
+    },
+    {
+      "id": "adrian-tchaikovsky-pretenders-to-the-throne-of-god",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Pretenders to the Throne of God",
+      "release_date": "2026",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL45397831W",
+      "last_reported": "2026-12-30",
+      "ol_work": "OL45397831W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15777430-L.jpg"
     }
   ]
 }

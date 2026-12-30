@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "today": "2026-12-29",
+  "today": "2026-12-30",
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "fingerprint": "7bc42e7f",
     "rating_mean": 3.8
   },
@@ -69,8 +69,7 @@
         "match_score": 72,
         "missing": [
           "pages",
-          "isbn",
-          "cover"
+          "isbn"
         ]
       },
       {
@@ -101,15 +100,6 @@
         "missing": [
           "pages",
           "isbn"
-        ]
-      },
-      {
-        "id": "neal-stephenson-d-heavy-water",
-        "title": "D: Heavy Water",
-        "author": "Neal Stephenson",
-        "match_score": 70,
-        "missing": [
-          "cover"
         ]
       },
       {
@@ -196,8 +186,7 @@
         "match_score": 56,
         "missing": [
           "pages",
-          "isbn",
-          "cover"
+          "isbn"
         ]
       },
       {
@@ -248,15 +237,6 @@
         "missing": [
           "pages",
           "isbn"
-        ]
-      },
-      {
-        "id": "forrest-brazeal-paradox-inc",
-        "title": "Paradox Inc.",
-        "author": "Forrest Brazeal",
-        "match_score": 53,
-        "missing": [
-          "cover"
         ]
       },
       {
@@ -529,7 +509,7 @@
       "isbn": 17,
       "synopsis": 0,
       "tags": 0,
-      "cover": 14,
+      "cover": 10,
       "author_aliases": 28,
       "author_wikidata": 28
     }
@@ -573,7 +553,7 @@
       {
         "tag": "speculative-history",
         "label": "Speculative History & Ideas",
-        "draw": 0.7988,
+        "draw": 0.7989,
         "p_like": 0.4654,
         "utility": -0.1273,
         "utility_sd": 0.3905,
@@ -583,7 +563,7 @@
       {
         "tag": "political-imperial-sf",
         "label": "Political & Imperial SF",
-        "draw": 0.7601,
+        "draw": 0.7602,
         "p_like": 0.5326,
         "utility": 0.0227,
         "utility_sd": 0.3905,
@@ -593,7 +573,7 @@
       {
         "tag": "near-future-tech",
         "label": "Near-Future Tech & Society",
-        "draw": 0.6353,
+        "draw": 0.6354,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
@@ -603,12 +583,12 @@
       {
         "tag": "first-contact",
         "label": "First Contact",
-        "draw": 0.6265,
+        "draw": 0.6264,
         "p_like": 0.5437,
         "utility": 0.0477,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 21
+        "catalogue_books": 22
       },
       {
         "tag": "cyberpunk-noir",
@@ -638,7 +618,7 @@
         "utility": 0.1227,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 32
+        "catalogue_books": 33
       },
       {
         "tag": "alien-biology-uplift",
@@ -648,7 +628,7 @@
         "utility": -0.0273,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 17
+        "catalogue_books": 18
       },
       {
         "tag": "cozy-humanist-sf",
@@ -663,17 +643,17 @@
       {
         "tag": "hard-sf",
         "label": "Hard Science Fiction",
-        "draw": 0.3509,
+        "draw": 0.351,
         "p_like": 0.5879,
         "utility": 0.1477,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 30
+        "catalogue_books": 31
       },
       {
         "tag": "climate-sf",
         "label": "Climate & Ecological SF",
-        "draw": 0.3449,
+        "draw": 0.345,
         "p_like": 0.499,
         "utility": -0.0523,
         "utility_sd": 0.3905,
@@ -693,7 +673,7 @@
       {
         "tag": "post-human-ai",
         "label": "Post-Human & AI Minds",
-        "draw": 0.1273,
+        "draw": 0.1275,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
@@ -716,7 +696,7 @@
         "id": "cory-doctorow",
         "name": "Cory Doctorow",
         "tier": "core",
-        "draw": 1.2915,
+        "draw": 1.2917,
         "p_like": 0.6559,
         "utility": 0.3971,
         "utility_sd": 0.7749,
@@ -727,10 +707,10 @@
         "id": "arkady-martine",
         "name": "Arkady Martine",
         "tier": "core",
-        "draw": 1.0523,
+        "draw": 1.0521,
         "p_like": 0.7629,
         "utility": 0.7191,
-        "utility_sd": 0.7175,
+        "utility_sd": 0.7176,
         "bits": 0.1918,
         "tracked_books": 0
       },
@@ -741,7 +721,7 @@
         "draw": 0.8513,
         "p_like": 0.7293,
         "utility": 0.6401,
-        "utility_sd": 0.7983,
+        "utility_sd": 0.7982,
         "bits": 0.2301,
         "tracked_books": 4
       },
@@ -749,11 +729,11 @@
         "id": "ian-mcdonald",
         "name": "Ian McDonald",
         "tier": "core",
-        "draw": 0.8228,
+        "draw": 0.823,
         "p_like": 0.7214,
         "utility": 0.5995,
-        "utility_sd": 0.7646,
-        "bits": 0.218,
+        "utility_sd": 0.7645,
+        "bits": 0.2179,
         "tracked_books": 1
       },
       {
@@ -763,7 +743,7 @@
         "draw": 0.7978,
         "p_like": 0.6835,
         "utility": 0.4418,
-        "utility_sd": 0.6492,
+        "utility_sd": 0.6491,
         "bits": 0.175,
         "tracked_books": 1
       },
@@ -771,7 +751,7 @@
         "id": "malka-older",
         "name": "Malka Older",
         "tier": "watchlist",
-        "draw": 0.7748,
+        "draw": 0.775,
         "p_like": 0.5941,
         "utility": 0.2016,
         "utility_sd": 0.6903,
@@ -782,10 +762,10 @@
         "id": "emily-tesh",
         "name": "Emily Tesh",
         "tier": "core",
-        "draw": 0.7253,
+        "draw": 0.7254,
         "p_like": 0.733,
         "utility": 0.6153,
-        "utility_sd": 0.7102,
+        "utility_sd": 0.7101,
         "bits": 0.1941,
         "tracked_books": 0
       },
@@ -796,8 +776,8 @@
         "draw": 0.6836,
         "p_like": 0.7727,
         "utility": 0.7521,
-        "utility_sd": 0.7143,
-        "bits": 0.1886,
+        "utility_sd": 0.7145,
+        "bits": 0.1887,
         "tracked_books": 0
       }
     ]
@@ -815,7 +795,7 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2915,
+        "draw": 1.2917,
         "p_like": 0.6559,
         "utility": 0.3971,
         "utility_sd": 0.7749,
@@ -829,10 +809,10 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.0523,
+        "draw": 1.0521,
         "p_like": 0.7629,
         "utility": 0.7191,
-        "utility_sd": 0.7175,
+        "utility_sd": 0.7176,
         "bits": 0.1918
       },
       {
@@ -888,7 +868,7 @@
         "draw": 0.8513,
         "p_like": 0.7293,
         "utility": 0.6401,
-        "utility_sd": 0.7983,
+        "utility_sd": 0.7982,
         "bits": 0.2301
       },
       {
@@ -899,11 +879,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.8228,
+        "draw": 0.823,
         "p_like": 0.7214,
         "utility": 0.5995,
-        "utility_sd": 0.7646,
-        "bits": 0.218
+        "utility_sd": 0.7645,
+        "bits": 0.2179
       },
       {
         "kind": "author",
@@ -916,7 +896,7 @@
         "draw": 0.7978,
         "p_like": 0.6835,
         "utility": 0.4418,
-        "utility_sd": 0.6492,
+        "utility_sd": 0.6491,
         "bits": 0.175
       }
     ],
@@ -1049,7 +1029,7 @@
       "id": "ken-liu",
       "name": "Ken Liu",
       "rank": 13,
-      "score": 0.003222,
+      "score": 0.003212,
       "provenance": [
         {
           "via": "award:hugo",
@@ -1061,13 +1041,13 @@
           "via": "award:nebula",
           "label": "award nebula",
           "edge": "pedigree_of",
-          "share": 0.283
+          "share": 0.284
         },
         {
           "via": "award:locus",
           "label": "award locus",
           "edge": "pedigree_of",
-          "share": 0.214
+          "share": 0.213
         }
       ]
     },
@@ -1075,7 +1055,7 @@
       "id": "jo-walton",
       "name": "Jo Walton",
       "rank": 14,
-      "score": 0.002806,
+      "score": 0.002801,
       "provenance": [
         {
           "via": "award:hugo",
@@ -1087,7 +1067,7 @@
           "via": "award:nebula",
           "label": "award nebula",
           "edge": "pedigree_of",
-          "share": 0.325
+          "share": 0.326
         },
         {
           "via": "book:jo-walton-sunlit-uplands",
@@ -1101,13 +1081,13 @@
       "id": "e-j-swift",
       "name": "E.J. Swift",
       "rank": 15,
-      "score": 0.00213,
+      "score": 0.002086,
       "provenance": [
         {
           "via": "award:bsfa",
           "label": "award bsfa",
           "edge": "pedigree_of",
-          "share": 0.482
+          "share": 0.49
         },
         {
           "via": "book:ej-swift-when-there-are-wolves-again",
@@ -1119,7 +1099,7 @@
           "via": "award:clarke",
           "label": "award clarke",
           "edge": "pedigree_of",
-          "share": 0.145
+          "share": 0.136
         }
       ]
     },
@@ -1127,7 +1107,7 @@
       "id": "robert-charles-wilson",
       "name": "Robert Charles Wilson",
       "rank": 16,
-      "score": 0.001784,
+      "score": 0.001779,
       "provenance": [
         {
           "via": "award:hugo",
@@ -1147,7 +1127,7 @@
       "id": "jeff-vandermeer",
       "name": "Jeff VanderMeer",
       "rank": 17,
-      "score": 0.001449,
+      "score": 0.001447,
       "provenance": [
         {
           "via": "award:nebula",
@@ -1173,7 +1153,7 @@
       "id": "vajra-chandrasekera",
       "name": "Vajra Chandrasekera",
       "rank": 18,
-      "score": 0.001443,
+      "score": 0.001442,
       "provenance": [
         {
           "via": "award:nebula",
@@ -1199,7 +1179,7 @@
       "id": "kaliane-bradley",
       "name": "Kaliane Bradley",
       "rank": 19,
-      "score": 0.001135,
+      "score": 0.001127,
       "provenance": [
         {
           "via": "award:locus",
@@ -1225,7 +1205,7 @@
       "id": "tamsyn-muir",
       "name": "Tamsyn Muir",
       "rank": 20,
-      "score": 0.000881,
+      "score": 0.000874,
       "provenance": [
         {
           "via": "award:locus",
@@ -1243,8 +1223,8 @@
     }
   ],
   "announced_untracked": {
-    "generated": "2026-12-23",
-    "age_days": 6,
+    "generated": "2026-12-30",
+    "age_days": 0,
     "source": "openlibrary",
     "authors_checked": 36,
     "books": []
@@ -1417,8 +1397,8 @@
     }
   ],
   "backlist": {
-    "count": 10,
-    "pending": 10
+    "count": 11,
+    "pending": 11
   },
   "series_watch": [
     {

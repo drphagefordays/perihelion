@@ -72,6 +72,7 @@ Published in the last year; added by `scripts/enrich.py --backlist` so the deck 
 | 4.4★ ± 1.0 | Peter F. Hamilton | A Hole in the Sky | 2026 | [Link](https://openlibrary.org/works/OL44810501W) |
 | 4.3★ ± 1.0 | Christopher Ruocchio | Empire of Silence | 2026 | [Link](https://openlibrary.org/works/OL45788030W) |
 | 4.4★ ± 1.0 | Adrian Tchaikovsky | Roar of the Crowd | 2026 | [Link](https://openlibrary.org/works/OL45991899W) |
+| 4.4★ ± 1.0 | Adrian Tchaikovsky | Pretenders to the Throne of God | 2026 | [Link](https://openlibrary.org/works/OL45397831W) |
 
 ## Weekly Run Log
 

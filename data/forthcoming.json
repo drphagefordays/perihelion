@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-23",
+  "generated": "2026-12-30",
   "source": "openlibrary",
   "window": {
-    "from": "2026-11-23",
-    "to": "2028-06-23"
+    "from": "2026-11-30",
+    "to": "2028-06-30"
   },
   "authors_checked": 36,
   "authors_failed": [],
@@ -13,7 +13,7 @@
     "no_work": 0,
     "other_author": 74,
     "other_language": 4,
-    "out_of_window": 494
+    "out_of_window": 493
   },
   "books": [
     {
@@ -25,6 +25,15 @@
       "source_url": "https://openlibrary.org/works/OL45782747W",
       "isbn13": "9781035930241",
       "matched_existing_id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky"
+    },
+    {
+      "title": "Pretenders to the Throne of God",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "release_date": "2026",
+      "ol_work": "OL45397831W",
+      "source_url": "https://openlibrary.org/works/OL45397831W",
+      "matched_existing_id": "adrian-tchaikovsky-pretenders-to-the-throne-of-god"
     },
     {
       "title": "Roar of the Crowd",
@@ -84,8 +93,7 @@
     },
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
-      "ol_work": "OL45147988W",
-      "isbn13": "9781529340587"
+      "ol_work": "OL45147988W"
     }
   ]
 }
