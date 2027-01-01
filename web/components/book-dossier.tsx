@@ -180,7 +180,7 @@ export function BookDossier({
                 {book.triggers_email && (
                   <span className="dossier-chip text-emerald-300">
                     <BellIcon className="size-3" />
-                    Email trigger
+                    High match
                   </span>
                 )}
                 {honors.slice(0, 3).map((h) => (

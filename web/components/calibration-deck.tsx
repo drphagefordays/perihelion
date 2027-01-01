@@ -60,7 +60,9 @@ interface CalibrationDeckProps {
   onOpenDossier: (book: ScoredBook) => void
   onMatchup: (matchup: TasteMatchup, side: "a" | "b") => void
   onNextRound: () => void
-  onSyncGitHub: () => void
+  onScoutFocus: () => void
+  steeringEnabled?: boolean
+  scoutingLive?: boolean
 }
 
 export function CalibrationDeck({
@@ -80,7 +82,9 @@ export function CalibrationDeck({
   onOpenDossier,
   onMatchup,
   onNextRound,
-  onSyncGitHub,
+  onScoutFocus,
+  steeringEnabled = true,
+  scoutingLive = false,
 }: CalibrationDeckProps) {
   // Which card is zoomed; a new card always deals in at normal size.
   const [zoomedId, setZoomedId] = React.useState<string | null>(null)
@@ -144,10 +148,15 @@ export function CalibrationDeck({
             <div className="text-sm">
               <p className="font-medium">Calibration updated live.</p>
               <p className="mt-0.5 text-xs text-neutral-500">
-                Tuesday&apos;s Antigravity discovery focus:{" "}
+                Active discovery focus:{" "}
                 <span className="font-medium text-neutral-800 dark:text-neutral-200">
                   {focusLabels.join(" · ") || "Hard SF · Space Opera"}
                 </span>
+              </p>
+              <p className="mt-1 font-mono text-[10.5px] text-emerald-600 dark:text-emerald-400">
+                {steeringEnabled
+                  ? "Private weekly scan steering active · Ratings & reading log stay encrypted"
+                  : "On-device mode · Enable weekly scan steering in Cloud Sync anytime"}
               </p>
             </div>
             {deltaEntries.length > 0 && (
@@ -163,13 +172,19 @@ export function CalibrationDeck({
                 ))}
               </div>
             )}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button data-variant="outline" className="h-8 text-xs" onClick={onNextRound}>
                 <RefreshCwIcon className="size-3.5" />
                 Next 3
               </Button>
-              <Button data-variant="solid" className="h-8 text-xs" onClick={onSyncGitHub}>
-                Commit for Tuesday&apos;s Scan
+              <Button
+                data-variant="solid"
+                className="h-8 text-xs"
+                disabled={scoutingLive}
+                onClick={onScoutFocus}
+              >
+                <SparklesIcon className={`size-3.5 ${scoutingLive ? "animate-spin" : ""}`} />
+                {scoutingLive ? "Scouting…" : "Scout Focus Live"}
               </Button>
             </div>
           </div>

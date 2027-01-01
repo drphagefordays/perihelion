@@ -20,7 +20,8 @@ import {
 } from "@ui-sdk/react/dialog"
 import {
   BookOpenIcon,
-  CloudUploadIcon,
+  RefreshCwIcon,
+  RssIcon,
   SearchIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -37,9 +38,9 @@ interface CommandPaletteProps {
   onSelectBook: (bookId: string) => void
   onOpenAuthors: () => void
   onOpenTaste: () => void
-  onOpenSync: () => void
+  onOpenFeeds: () => void
   onToggleCalibration: () => void
-  onCommitGitHub: () => void
+  onRefreshReleases: () => void
   onOpenWelcomeWizard?: () => void
   onOpenAuthorOnboarding?: () => void
 }
@@ -51,9 +52,9 @@ export function CommandPalette({
   onSelectBook,
   onOpenAuthors,
   onOpenTaste,
-  onOpenSync,
+  onOpenFeeds,
   onToggleCalibration,
-  onCommitGitHub,
+  onRefreshReleases,
   onOpenWelcomeWizard,
   onOpenAuthorOnboarding,
 }: CommandPaletteProps) {
@@ -65,12 +66,12 @@ export function CommandPalette({
       onOpenAuthors()
     } else if (value === "action:taste") {
       onOpenTaste()
-    } else if (value === "action:sync") {
-      onOpenSync()
+    } else if (value === "action:feeds") {
+      onOpenFeeds()
     } else if (value === "action:calibrate") {
       onToggleCalibration()
-    } else if (value === "action:commit") {
-      onCommitGitHub()
+    } else if (value === "action:scan") {
+      onRefreshReleases()
     } else if (value === "action:wizard") {
       onOpenWelcomeWizard?.()
     } else if (value === "action:onboarding") {
@@ -124,13 +125,13 @@ export function CommandPalette({
                 <SlidersHorizontalIcon className="size-3.5 text-neutral-500" />
                 <span>Open Taste Engine Sliders</span>
               </CommandItem>
-              <CommandItem value="action:sync" className="gap-2">
-                <CloudUploadIcon className="size-3.5 text-neutral-500" />
-                <span>Open GitHub Sync &amp; Feeds</span>
+              <CommandItem value="action:feeds" className="gap-2">
+                <RssIcon className="size-3.5 text-neutral-500" />
+                <span>Open Live Scans &amp; Feeds</span>
               </CommandItem>
-              <CommandItem value="action:commit" className="gap-2">
-                <CloudUploadIcon className="size-3.5 text-neutral-500" />
-                <span>Commit Calibration to GitHub</span>
+              <CommandItem value="action:scan" className="gap-2">
+                <RefreshCwIcon className="size-3.5 text-neutral-500" />
+                <span>Scan Followed Authors Now (Live)</span>
               </CommandItem>
             </CommandGroup>
             <CommandSeparator />

@@ -91,8 +91,8 @@ export function FollowingPanel({
           </div>
           {unread.length === 0 ? (
             <p className="text-xs text-neutral-500">
-              No changes since you last looked. The Tuesday scan records new
-              announcements and date changes.
+              No changes since you last looked. Private weekly scans and live
+              roster checks record new announcements and date changes.
             </p>
           ) : (
             <FollowAlertList alerts={unread} unread onOpenBook={onOpenBook} />

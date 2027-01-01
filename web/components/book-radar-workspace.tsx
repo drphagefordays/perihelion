@@ -40,7 +40,7 @@ import {
   ListIcon,
   OrbitIcon,
   PlusIcon,
-  CloudUploadIcon,
+  RssIcon,
   SearchIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -71,7 +71,7 @@ import {
   slugify,
   type ModelScoredBook,
 } from "@/lib/scoring"
-import { buildModel, savePosterior, tagWeightView, type ModelInputs, type ThemeDecisionArgs } from "@/lib/model"
+import { buildModel, tagWeightView, type ModelInputs, type ThemeDecisionArgs } from "@/lib/model"
 import {
   ARCHETYPES,
   LEGACY_PAIRS,
@@ -104,9 +104,17 @@ import {
   type SignalResult,
   type SignalState,
 } from "@/lib/signals"
-import { rebaseAfterSync, sameContent } from "@/lib/merge"
 import { parseSnapshot } from "@/lib/schema"
-import { syncToGitHub } from "@/lib/sync"
+import {
+  type ScanSteeringPref,
+  buildAnonymizedSteeringSignal,
+  deleteScanSteering,
+  loadScanSteeringPref,
+  pullPrivateScanDrop,
+  pushScanSteering,
+  saveScanSteeringPref,
+  steeringSignalFingerprint,
+} from "@/lib/scan-steering"
 import {
   DEFAULT_EDITION_LANGUAGE,
   type EditionLanguage,
@@ -348,7 +356,6 @@ export function BookRadarWorkspace({
   React.useEffect(() => {
     latestRef.current = { authorsData, tasteData, booksData }
   }, [authorsData, tasteData, booksData])
-  const [dirty, setDirty] = React.useState(false)
 
   const [tierFilter, setTierFilter] = React.useState<string>("all")
   const [sortBy, setSortBy] = React.useState<"date" | "score">("date")
@@ -406,9 +413,14 @@ export function BookRadarWorkspace({
   const [canCloseOnboarding, setCanCloseOnboarding] = React.useState(true)
   const [fetchingStatus, setFetchingStatus] = React.useState<string | null>(null)
 
-  const [ghRepo, setGhRepo] = React.useState("drphagefordays/perihelion")
-  const [ghBranch, setGhBranch] = React.useState("main")
-  const [ghToken, setGhToken] = React.useState("")
+  const [steeringEnabled, setSteeringEnabled] = React.useState<boolean>(true)
+  const [lastScanAt, setLastScanAt] = React.useState<string | null>(null)
+  const steeringPrefRef = React.useRef<ScanSteeringPref>({
+    enabled: true,
+    lastPushedFp: null,
+    lastDropSeenAt: null,
+    lastLiveScanAt: null,
+  })
   const [pendingUpdate, setPendingUpdate] = React.useState<CatalogUpdateDiff | null>(null)
   const [linkedFileName, setLinkedFileName] = React.useState<string | null>(null)
   const [linkedFileNeedsReconnect, setLinkedFileNeedsReconnect] = React.useState(false)
@@ -539,7 +551,6 @@ export function BookRadarWorkspace({
               // Ignore storage quota errors
             }
           }
-          setDirty(isDefault && saved.synced !== true)
 
           const seenFp = localStorage.getItem(catalogFpKey(profileId))
           if (!seenFp) {
@@ -570,7 +581,6 @@ export function BookRadarWorkspace({
       setAuthorsData(initialAuthors)
       setTasteData(initialTaste)
       setBooksData(initialBooks)
-      setDirty(false)
       setPendingUpdate(null)
       try {
         localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
@@ -652,6 +662,34 @@ export function BookRadarWorkspace({
         if (res.mergedEnvelope) {
           applyEnvelopeRef.current?.(res.mergedEnvelope, { skipCloudPush: true })
         }
+        // Silently refresh anonymized weekly scan steering if enabled & changed
+        if (onboardingCompletedRef.current && steeringPrefRef.current.enabled) {
+          const latestNow = latestRef.current
+          const signal = buildAnonymizedSteeringSignal(
+            latestNow.authorsData.authors,
+            latestNow.tasteData,
+            preferredLanguageRef.current
+          )
+          const fp = steeringSignalFingerprint(signal)
+          if (fp !== steeringPrefRef.current.lastPushedFp) {
+            void pushScanSteering({
+              app: "perihelion",
+              syncKey: meta.syncKey,
+              signal,
+            }).then((stRes) => {
+              if (stRes.ok) {
+                const updatedPref: ScanSteeringPref = {
+                  ...steeringPrefRef.current,
+                  lastPushedFp: fp,
+                  lastLiveScanAt: stRes.lastScannedAt ?? steeringPrefRef.current.lastLiveScanAt,
+                }
+                steeringPrefRef.current = updatedPref
+                saveScanSteeringPref("perihelion", updatedPref, pid)
+                if (stRes.lastScannedAt) setLastScanAt(stRes.lastScannedAt)
+              }
+            })
+          }
+        }
         if (!silent) {
           toaster(`Encrypted cloud profile synced (v${res.version})`)
         }
@@ -691,6 +729,111 @@ export function BookRadarWorkspace({
     [flushCloudSyncNow]
   )
 
+  const checkPrivateScanDrop = React.useCallback(
+    async (syncKey: string, pid: string) => {
+      if (!syncKey || !onboardingCompletedRef.current || !steeringPrefRef.current.enabled) return
+      const res = await pullPrivateScanDrop({
+        app: "perihelion",
+        syncKey,
+        sinceIso: steeringPrefRef.current.lastDropSeenAt,
+      })
+      if (res.status !== "ok") return
+      if (res.scannedAt) {
+        setLastScanAt((prev) => (!prev || res.scannedAt! > prev ? res.scannedAt! : prev))
+      }
+      if (!res.hasDrop || res.books.length === 0) return
+
+      const cur = latestRef.current
+      const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, res.books)
+      const nextPref: ScanSteeringPref = {
+        ...steeringPrefRef.current,
+        lastDropSeenAt: res.scannedAt ?? new Date().toISOString(),
+        lastLiveScanAt: res.scannedAt ?? steeringPrefRef.current.lastLiveScanAt,
+      }
+      steeringPrefRef.current = nextPref
+      saveScanSteeringPref("perihelion", nextPref, pid)
+
+      if (addedCount > 0) {
+        const nextBooksData: BooksData = {
+          ...cur.booksData,
+          updated_at: new Date().toISOString(),
+          books: merged,
+        }
+        const snap = snapshotFor(merged, followsRef.current, cur.authorsData.authors)
+        const syncedFollows = { ...followsRef.current, ...snap }
+        followsRef.current = syncedFollows
+        setFollows(syncedFollows)
+        saveFollows(pid, syncedFollows)
+        setBooksData(nextBooksData)
+        latestRef.current = { ...cur, booksData: nextBooksData }
+        try {
+          localStorage.setItem(
+            profileStorageKey(pid),
+            JSON.stringify({
+              saved_at: new Date().toISOString(),
+              authorsData: cur.authorsData,
+              tasteData: cur.tasteData,
+              booksData: nextBooksData,
+            })
+          )
+        } catch {
+          // Ignore quota errors
+        }
+        scheduleCloudPush(2000)
+        toaster(`Weekly private scan added ${addedCount} new ${addedCount === 1 ? "release" : "releases"}`, {
+          description: "Guided by your calibrated taste & followed authors.",
+        })
+      }
+    },
+    [scheduleCloudPush, toaster]
+  )
+
+  const handleToggleSteering = React.useCallback(
+    (enabled: boolean) => {
+      const pid = activeProfileIdRef.current
+      const meta = cloudMetaRef.current
+      const nextPref: ScanSteeringPref = {
+        ...steeringPrefRef.current,
+        enabled,
+        lastPushedFp: enabled ? steeringPrefRef.current.lastPushedFp : null,
+      }
+      steeringPrefRef.current = nextPref
+      saveScanSteeringPref("perihelion", nextPref, pid)
+      setSteeringEnabled(enabled)
+
+      if (!meta?.syncKey) return
+      if (enabled) {
+        const cur = latestRef.current
+        const signal = buildAnonymizedSteeringSignal(
+          cur.authorsData.authors,
+          cur.tasteData,
+          preferredLanguageRef.current
+        )
+        const fp = steeringSignalFingerprint(signal)
+        void pushScanSteering({
+          app: "perihelion",
+          syncKey: meta.syncKey,
+          signal,
+        }).then((stRes) => {
+          if (stRes.ok) {
+            const updated: ScanSteeringPref = { ...steeringPrefRef.current, lastPushedFp: fp }
+            steeringPrefRef.current = updated
+            saveScanSteeringPref("perihelion", updated, pid)
+          }
+        })
+        toaster("Weekly private scan steering enabled", {
+          description: "Only anonymized genre weights & followed author names guide weekly scans.",
+        })
+      } else {
+        void deleteScanSteering({ app: "perihelion", syncKey: meta.syncKey })
+        toaster("Weekly scan steering turned off", {
+          description: "Cleared your steering signal and scan cache from the server.",
+        })
+      }
+    },
+    [toaster]
+  )
+
   const handleLinkCloudKey = React.useCallback(async (rawKey: string): Promise<boolean> => {
     const normalized = normalizeSyncKey(rawKey)
     if (!normalized) return false
@@ -714,6 +857,7 @@ export function BookRadarWorkspace({
       setCloudSyncStatus("synced")
       setCloudSyncError(null)
       applyEnvelopeRef.current?.(res.envelope, { skipCloudPush: true })
+      void checkPrivateScanDrop(normalized, pid)
       toaster("Restored encrypted profile from Cloud Sync", {
         description: `Vault v${res.version} linked to this browser`,
       })
@@ -726,17 +870,13 @@ export function BookRadarWorkspace({
       setCloudSyncStatus(cloudMetaRef.current?.version ? "synced" : "idle")
     }
     return false
-  }, [toaster])
+  }, [checkPrivateScanDrop, toaster])
 
-  // Restore browser localStorage profiles, calibration & GitHub settings after mount
+  // Restore browser localStorage profiles, calibration & scan preferences after mount
   // localStorage is only readable after hydration (the page is a static
   // export), so restoring from it in an effect is the intended sync.
   React.useEffect(() => {
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGhRepo(localStorage.getItem("perihelion_gh_repo") || "drphagefordays/perihelion")
-      setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
-      setGhToken(localStorage.getItem("perihelion_gh_token") || "")
       try {
         const rawSeen = localStorage.getItem(HONOR_SEEN_KEY)
         if (rawSeen === null) {
@@ -746,6 +886,7 @@ export function BookRadarWorkspace({
           const baseline = collectHonorAlerts(initialBooks.books).map((a) => a.key)
           const baselineSet = new Set(baseline)
           seenHonorsRef.current = baselineSet
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setSeenHonors(baselineSet)
           try {
             localStorage.setItem(HONOR_SEEN_KEY, JSON.stringify(baseline))
@@ -783,6 +924,10 @@ export function BookRadarWorkspace({
       activeProfileIdRef.current = validActive
       setActiveProfileId(validActive)
       loadProfileData(validActive)
+      const activeSteeringPref = loadScanSteeringPref("perihelion", validActive)
+      steeringPrefRef.current = activeSteeringPref
+      setSteeringEnabled(activeSteeringPref.enabled)
+      setLastScanAt(activeSteeringPref.lastLiveScanAt ?? activeSteeringPref.lastDropSeenAt)
       setDiskSupported(supportsFileSystemAccess())
       setAndroidPortal(isAndroidPortal())
 
@@ -911,6 +1056,30 @@ export function BookRadarWorkspace({
               setCloudSyncStatus("synced")
               applyEnvelopeRef.current?.(merged, { skipCloudPush: true })
             }
+            if (onboardingCompletedRef.current && steeringPrefRef.current.enabled) {
+              void checkPrivateScanDrop(meta.syncKey, validActive)
+              const latestAfter = latestRef.current
+              const sig = buildAnonymizedSteeringSignal(
+                latestAfter.authorsData.authors,
+                latestAfter.tasteData,
+                preferredLanguageRef.current
+              )
+              const fp = steeringSignalFingerprint(sig)
+              if (fp !== steeringPrefRef.current.lastPushedFp) {
+                void pushScanSteering({ app: "perihelion", syncKey: meta.syncKey, signal: sig }).then((st) => {
+                  if (st.ok) {
+                    const updatedPref: ScanSteeringPref = {
+                      ...steeringPrefRef.current,
+                      lastPushedFp: fp,
+                      lastLiveScanAt: st.lastScannedAt ?? steeringPrefRef.current.lastLiveScanAt,
+                    }
+                    steeringPrefRef.current = updatedPref
+                    saveScanSteeringPref("perihelion", updatedPref, validActive)
+                    if (st.lastScannedAt) setLastScanAt(st.lastScannedAt)
+                  }
+                })
+              }
+            }
           })
         } else if (onboardingCompletedRef.current && (initiatedMode || hasExistingData)) {
           scheduleCloudPush(1600)
@@ -919,7 +1088,7 @@ export function BookRadarWorkspace({
     } catch {
       setHandleChecked(true)
     }
-  }, [buildMemoryEnvelope, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, upstreamCatalogFp, upstreamSnapshot])
+  }, [buildMemoryEnvelope, checkPrivateScanDrop, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, upstreamCatalogFp, upstreamSnapshot])
 
   // Flush pending encrypted cloud sync on tab hide or network reconnect
   React.useEffect(() => {
@@ -967,7 +1136,6 @@ export function BookRadarWorkspace({
       } catch {
         // Ignore quota errors
       }
-      if (pid === "default") setDirty(true)
       const handle = fileHandleRef.current
       if (handle) {
         void writeEnvelopeToHandle(handle, buildMemoryEnvelope(nextAuthors, nextTaste, nextBooks), false).then((ok) => {
@@ -1004,6 +1172,10 @@ export function BookRadarWorkspace({
     setCloudSyncLastAt(nextCloud.lastSyncedAt)
     setCloudSyncStatus(nextCloud.version > 0 ? "synced" : "idle")
     setCloudSyncError(null)
+    const nextPref = loadScanSteeringPref("perihelion", profileId)
+    steeringPrefRef.current = nextPref
+    setSteeringEnabled(nextPref.enabled)
+    setLastScanAt(nextPref.lastLiveScanAt ?? nextPref.lastDropSeenAt)
     toaster(`Switched to ${nextName}`)
   }
 
@@ -1076,7 +1248,6 @@ export function BookRadarWorkspace({
     setAuthorsData(nextAuthors)
     setTasteData(nextTaste)
     setBooksData(nextBooks)
-    setDirty(false)
     persistLocal(nextAuthors, nextTaste, nextBooks, id)
     setProfileOpen(false)
     toaster(`Welcome, ${name}!`, {
@@ -2482,26 +2653,53 @@ export function BookRadarWorkspace({
     if (active.length === 0) return
     const today = localIsoDate()
     const knownTags = Object.keys(latestRef.current.tasteData.tag_weights ?? {})
+    const pid = activeProfileIdRef.current
+    let totalAdded = 0
     setFetchingReleases(true)
+    setFetchingStatus(`Scanning ${active.length} followed authors…`)
     toaster(`Scouring Open Library & Apple Books for ${active.length} authors…`)
     void fetchBooksForRoster(active, knownTags, {
       maxPerAuthor: 3,
       todayIso: today,
       language: preferredLanguageRef.current,
-    })
-      .then((fetched) => {
+      onProgress: (done, total, name) => {
+        setFetchingStatus(`Scanning releases · ${name} (${done}/${total})`)
+      },
+      onBatch: (batch) => {
         const cur = latestRef.current
-        const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, fetched)
+        const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, batch)
         if (addedCount > 0) {
+          totalAdded += addedCount
           const nextBooksData = { ...cur.booksData, updated_at: new Date().toISOString(), books: merged }
+          const snap = snapshotFor(merged, followsRef.current, cur.authorsData.authors)
+          const syncedFollows = { ...followsRef.current, ...snap }
+          followsRef.current = syncedFollows
+          setFollows(syncedFollows)
+          saveFollows(pid, syncedFollows)
           setBooksData(nextBooksData)
           persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
-          toaster(`Discovered ${addedCount} new ${addedCount === 1 ? "book" : "books"} across your roster`)
+        }
+      },
+    })
+      .then(() => {
+        const scannedIso = new Date().toISOString()
+        const nextPref: ScanSteeringPref = {
+          ...steeringPrefRef.current,
+          lastLiveScanAt: scannedIso,
+        }
+        steeringPrefRef.current = nextPref
+        saveScanSteeringPref("perihelion", nextPref, pid)
+        setLastScanAt(scannedIso)
+        if (totalAdded > 0) {
+          toaster(`Discovered ${totalAdded} new ${totalAdded === 1 ? "book" : "books"} across your roster`)
         } else {
           toaster("All tracked authors are already up to date")
         }
       })
-      .finally(() => setFetchingReleases(false))
+      .finally(() => {
+        setFetchingReleases(false)
+        setFetchingStatus(null)
+      })
   }
 
   const handleMoveAuthor = (authorId: string, tier: AuthorTier) => {
@@ -2705,6 +2903,12 @@ export function BookRadarWorkspace({
       },
     })
       .then(() => {
+        const scannedIso = new Date().toISOString()
+        const pid = activeProfileIdRef.current
+        const nextPref: ScanSteeringPref = { ...steeringPrefRef.current, lastLiveScanAt: scannedIso }
+        steeringPrefRef.current = nextPref
+        saveScanSteeringPref("perihelion", nextPref, pid)
+        setLastScanAt(scannedIso)
         const latest = latestRef.current
         if (totalStreamed > 0) {
           toaster(`Loaded ${totalStreamed} live ${totalStreamed === 1 ? "release" : "releases"} for your roster`)
@@ -2747,60 +2951,6 @@ export function BookRadarWorkspace({
     setIsFirstLaunch(false)
     setCanCloseOnboarding(true)
     toaster(`Loaded curated ${initialBooks.books.length}-book Perihelion radar`)
-  }
-
-  const handleCommitGitHub = async () => {
-    if (!ghToken) {
-      setSyncOpen(true)
-      toaster("Add your GitHub PAT in Sync & Feeds first")
-      return
-    }
-    // The scan reads discovery_focus and the saved posterior (taste.model),
-    // so both are written from the model as it stands now.
-    const local = {
-      authorsData,
-      booksData,
-      tasteData: { ...tasteData, discovery_focus: computeDiscoveryFocus(tasteData, model) },
-    }
-    try {
-      toaster("Committing calibration to GitHub…")
-      // Optimistic concurrency per file: GET → merge → PUT with sha, retry
-      // on conflict (lib/sync.ts), so a scan commit in between is kept (B3).
-      const { merged } = await syncToGitHub({
-        fetch: (input, init) => fetch(input, init),
-        repo: ghRepo,
-        branch: ghBranch,
-        token: ghToken,
-        local,
-        model: savePosterior(model.post),
-        now: new Date().toISOString(),
-      })
-      // Rebase anything done during the sync onto what GitHub now holds
-      // (lib/merge.ts rebaseAfterSync), instead of overwriting it (A6).
-      const next = rebaseAfterSync(latestRef.current, merged)
-      const synced = sameContent(next, merged)
-      setAuthorsData(next.authorsData)
-      setTasteData(next.tasteData)
-      setBooksData(next.booksData)
-      // Keep what GitHub now holds locally (the static build may lag behind
-      // the repo); synced only if nothing changed during the sync.
-      try {
-        localStorage.setItem(
-          profileStorageKey(activeProfileId),
-          JSON.stringify({ saved_at: new Date().toISOString(), synced, ...next })
-        )
-      } catch {
-        // Ignore quota errors
-      }
-      setDirty(!synced)
-      toaster("Synced to GitHub", {
-        description: "Tuesday's Antigravity run will use your latest calibration.",
-      })
-    } catch (err) {
-      toaster("GitHub sync failed", {
-        description: err instanceof Error ? err.message : "Unknown error",
-      })
-    }
   }
 
   const dynamicThemes = React.useMemo(
@@ -2922,7 +3072,7 @@ export function BookRadarWorkspace({
     setAddingTheme(false)
     setNewThemeName("")
     toaster(`Tracking new theme "${clean}"`, {
-      description: "Added to Taste Engine — sync to include in Tuesday's scan.",
+      description: "Added to Taste Engine — synced privately to guide weekly & live scans.",
     })
   }
 
@@ -3289,18 +3439,13 @@ export function BookRadarWorkspace({
           </Button>
 
           <Button
-            data-variant={dirty && activeProfileId === "default" ? "solid" : "outline"}
+            data-variant="outline"
             className="hidden h-8 shrink-0 gap-1.5 px-2.5 text-xs sm:inline-flex"
-            onClick={() =>
-              dirty && activeProfileId === "default"
-                ? handleCommitGitHub()
-                : setSyncOpen(true)
-            }
+            onClick={() => setSyncOpen(true)}
+            title="Live Scans & Public Catalogue Feeds"
           >
-            <CloudUploadIcon className="size-3.5 shrink-0" />
-            <span className="max-md:sr-only">
-              {dirty && activeProfileId === "default" ? "Sync" : "Feeds"}
-            </span>
+            <RssIcon className="size-3.5 shrink-0" />
+            <span className="max-md:sr-only">Feeds</span>
           </Button>
 
           {androidPortal && (
@@ -3338,6 +3483,8 @@ export function BookRadarWorkspace({
             onImportArchive={handleImportArchiveFile}
             onOpenWelcomeWizard={openWelcomeWizard}
             onOpenProfileDrawer={() => setProfileOpen(true)}
+            steeringEnabled={steeringEnabled}
+            onToggleSteering={handleToggleSteering}
           />
 
           <Button
@@ -3689,7 +3836,17 @@ export function BookRadarWorkspace({
                 setCalFrozenIds(null)
                 setCalFrozenMatchups(null)
               }}
-              onSyncGitHub={handleCommitGitHub}
+              onScoutFocus={() => {
+                const topKey = (learnedTaste.discovery_focus ?? [])[0]
+                if (topKey) {
+                  const lbl = tasteData.tag_weights[topKey]?.label ?? topKey
+                  void handleScoutThemeLive(topKey, lbl)
+                } else {
+                  handleRefreshReleases()
+                }
+              }}
+              steeringEnabled={steeringEnabled}
+              scoutingLive={Boolean(scoutingThemeKey) || fetchingReleases}
             />
 
             <div className="grid grid-cols-1 items-center gap-4 rounded-lg border border-slate-800/90 bg-[#070b14]/90 p-4 sm:grid-cols-[200px_1fr]">
@@ -3711,7 +3868,7 @@ export function BookRadarWorkspace({
                   </Button>
                 </div>
                 <p className="text-xs leading-relaxed text-slate-400">
-                  Your polygon updates live as you triage or boost releases. Tuesday&apos;s scan focuses on:
+                  Your polygon updates live as you triage or boost releases. Active discovery focus:
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {(learnedTaste.discovery_focus ?? []).map((tag) => {
@@ -4055,9 +4212,9 @@ export function BookRadarWorkspace({
         }}
         onOpenAuthors={() => setAuthorsOpen(true)}
         onOpenTaste={() => setTasteOpen(true)}
-        onOpenSync={() => setSyncOpen(true)}
+        onOpenFeeds={() => setSyncOpen(true)}
         onToggleCalibration={() => setCalOpen((o) => !o)}
-        onCommitGitHub={handleCommitGitHub}
+        onRefreshReleases={handleRefreshReleases}
         onOpenWelcomeWizard={openWelcomeWizard}
         onOpenAuthorOnboarding={openAuthorOnboarding}
       />
@@ -4335,25 +4492,11 @@ export function BookRadarWorkspace({
       <SyncDrawer
         open={syncOpen}
         onOpenChange={setSyncOpen}
-        initialRepo={ghRepo}
-        initialBranch={ghBranch}
-        initialToken={ghToken}
-        onSaveSettings={(r, b, t) => {
-          setGhRepo(r)
-          setGhBranch(b)
-          setGhToken(t)
-          localStorage.setItem("perihelion_gh_repo", r)
-          localStorage.setItem("perihelion_gh_branch", b)
-          if (t) localStorage.setItem("perihelion_gh_token", t)
-          else localStorage.removeItem("perihelion_gh_token")
-          toaster("Saved GitHub sync settings locally")
-        }}
-        onClearToken={() => {
-          setGhToken("")
-          localStorage.removeItem("perihelion_gh_token")
-          toaster("Cleared saved GitHub token")
-        }}
-        onCommitGitHub={handleCommitGitHub}
+        steeringEnabled={steeringEnabled}
+        onToggleSteering={handleToggleSteering}
+        lastScanAt={lastScanAt}
+        fetchingReleases={fetchingReleases}
+        onRefreshReleases={handleRefreshReleases}
         onCopyUrl={(url) => {
           if (!copyViaAndroidBridge(url)) {
             void navigator.clipboard?.writeText(url)

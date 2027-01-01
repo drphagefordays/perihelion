@@ -69,6 +69,8 @@ export interface SaveProfilePopoverProps {
   onImportArchive: (file: File) => void
   onOpenWelcomeWizard: () => void
   onOpenProfileDrawer: () => void
+  steeringEnabled?: boolean
+  onToggleSteering?: (enabled: boolean) => void
 }
 
 function formatSyncTime(iso: string | null): string {
@@ -99,6 +101,8 @@ export function SaveProfilePopover({
   onImportArchive,
   onOpenWelcomeWizard,
   onOpenProfileDrawer,
+  steeringEnabled = true,
+  onToggleSteering,
 }: SaveProfilePopoverProps) {
   const [open, setOpen] = React.useState(false)
   const [copiedWhat, setCopiedWhat] = React.useState<"key" | "link" | null>(null)
@@ -620,6 +624,38 @@ export function SaveProfilePopover({
                     <span>Open Emberglass with Unified Key ↗</span>
                   </a>
                 )}
+              </div>
+            )}
+
+            {/* Private Weekly Scan Steering Toggle */}
+            {onToggleSteering && (
+              <div className="mt-2.5 flex items-start justify-between gap-2.5 rounded border border-slate-700/75 bg-[#060a14]/90 p-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1 font-mono text-[9.5px] font-semibold tracking-wider text-slate-200 uppercase">
+                    <SparklesIcon className="size-3 shrink-0 text-cyan-300" />
+                    <span>Guide Weekly Scans</span>
+                  </div>
+                  <p className="mt-0.5 text-[10px] leading-snug text-slate-400">
+                    Shares only anonymized genre weights &amp; followed authors with your private scan worker. Ratings, log &amp; notes stay encrypted.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={steeringEnabled}
+                  onClick={() => onToggleSteering(!steeringEnabled)}
+                  className={`mt-0.5 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors ${
+                    steeringEnabled
+                      ? "justify-end border-emerald-400/70 bg-emerald-500/35"
+                      : "justify-start border-slate-600 bg-slate-800/80"
+                  }`}
+                >
+                  <span
+                    className={`size-3.5 rounded-full transition-colors ${
+                      steeringEnabled ? "bg-emerald-300" : "bg-slate-400"
+                    }`}
+                  />
+                </button>
               </div>
             )}
 

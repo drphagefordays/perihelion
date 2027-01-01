@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest"
 import worker from "./index"
+import { runWeeklyScanPass, type ScanDropRow, type ScanSteeringRow } from "./steering"
 import {
   androidApkOriginFromCertSha256Hex,
   bytesToBase64Url,
@@ -48,6 +49,8 @@ function createFakeD1() {
   const rows = new Map<string, StoredRow>()
   const challenges = new Map<string, StoredChallenge>()
   const passkeys = new Map<string, StoredPasskey>()
+  const steering = new Map<string, ScanSteeringRow>()
+  const drops = new Map<string, ScanDropRow>()
   const keyOf = (vaultId: string, app: string) => `${app}:${vaultId}`
 
   const db = {
@@ -89,12 +92,40 @@ function createFakeD1() {
             const pk = passkeys.get(credId)
             return (pk ? { ...pk } : null) as T | null
           }
+          if (normalizedSql.includes("FROM scan_steering WHERE vault_id = ? AND app = ?")) {
+            const [vaultId, app] = bindings as [string, string]
+            const row = steering.get(keyOf(vaultId, app))
+            return (row ? { ...row } : null) as T | null
+          }
+          if (normalizedSql.includes("FROM scan_drops WHERE vault_id = ? AND app = ?")) {
+            const [vaultId, app] = bindings as [string, string]
+            const row = drops.get(keyOf(vaultId, app))
+            return (row ? { ...row } : null) as T | null
+          }
           return null
         },
         async all<T>() {
           if (normalizedSql.includes("FROM passkey_credentials WHERE vault_id = ?")) {
             const [vaultId] = bindings as [string]
             const results = [...passkeys.values()].filter((p) => p.vault_id === vaultId)
+            return { results: results as unknown as T[] }
+          }
+          if (normalizedSql.includes("FROM scan_steering WHERE app = ? AND updated_at >= ?")) {
+            const [app, cutoff] = bindings as [string, string]
+            const results = [...steering.values()].filter(
+              (r) => r.app === app && r.updated_at >= cutoff
+            )
+            return { results: results as unknown as T[] }
+          }
+          if (normalizedSql.includes("FROM scan_steering WHERE last_scanned_at IS NULL OR last_scanned_at < ?")) {
+            const [cutoff] = bindings as [string]
+            const results = [...steering.values()]
+              .filter((r) => !r.last_scanned_at || r.last_scanned_at < cutoff)
+              .sort((a, b) =>
+                (a.last_scanned_at ?? "1970-01-01T00:00:00.000Z").localeCompare(
+                  b.last_scanned_at ?? "1970-01-01T00:00:00.000Z"
+                )
+              )
             return { results: results as unknown as T[] }
           }
           return { results: [] as T[] }
@@ -215,13 +246,61 @@ function createFakeD1() {
             }
             return { success: true, meta: { changes: 0 } }
           }
+          if (normalizedSql.startsWith("INSERT INTO scan_steering")) {
+            const [vault_id, app, auth_hash, discovery_focus_json, tag_weights_json, authors_json, edition_language, updated_at] =
+              bindings as [string, "perihelion" | "emberglass", string, string, string, string, string, string]
+            const k = keyOf(vault_id, app)
+            const prev = steering.get(k)
+            steering.set(k, {
+              vault_id,
+              app,
+              auth_hash,
+              discovery_focus_json,
+              tag_weights_json,
+              authors_json,
+              edition_language,
+              updated_at,
+              last_scanned_at: prev?.last_scanned_at ?? null,
+            })
+            return { success: true, meta: { changes: 1 } }
+          }
+          if (normalizedSql.startsWith("UPDATE scan_steering SET last_scanned_at")) {
+            const [lastScannedAt, vaultId, app] = bindings as [string, string, string]
+            const k = keyOf(vaultId, app)
+            const prev = steering.get(k)
+            if (prev) steering.set(k, { ...prev, last_scanned_at: lastScannedAt })
+            return { success: true, meta: { changes: prev ? 1 : 0 } }
+          }
+          if (normalizedSql.startsWith("DELETE FROM scan_steering")) {
+            const [vaultId, app] = bindings as [string, string]
+            const existed = steering.delete(keyOf(vaultId, app))
+            return { success: true, meta: { changes: existed ? 1 : 0 } }
+          }
+          if (normalizedSql.startsWith("INSERT INTO scan_drops")) {
+            const [vault_id, app, auth_hash, scanned_at, books_json, stats_json] =
+              bindings as [string, "perihelion" | "emberglass", string, string, string, string]
+            drops.set(keyOf(vault_id, app), {
+              vault_id,
+              app,
+              auth_hash,
+              scanned_at,
+              books_json,
+              stats_json,
+            })
+            return { success: true, meta: { changes: 1 } }
+          }
+          if (normalizedSql.startsWith("DELETE FROM scan_drops")) {
+            const [vaultId, app] = bindings as [string, string]
+            const existed = drops.delete(keyOf(vaultId, app))
+            return { success: true, meta: { changes: existed ? 1 : 0 } }
+          }
           return { success: true, meta: { changes: 0 } }
         },
       }
       return stmt
     },
   }
-  return { db: db as unknown as D1Database, rows, challenges, passkeys }
+  return { db: db as unknown as D1Database, rows, challenges, passkeys, steering, drops }
 }
 
 /** Build a real CBOR-encoded WebAuthn attestationObject for an ES256 (P-256) public key. */
@@ -648,5 +727,231 @@ describe("reading-sync Worker", () => {
       env
     )
     expect(badAuth.status).toBe(403)
+  })
+})
+
+describe("multi-user private scan steering & weekly drops", () => {
+  const VAULT_A = "a".repeat(64)
+  const TOKEN_A = "1".repeat(64)
+  const VAULT_B = "b".repeat(64)
+  const TOKEN_B = "2".repeat(64)
+  const STEERING_SECRET = "s".repeat(48)
+
+  let fake: ReturnType<typeof createFakeD1>
+  let env: Env & { SCAN_STEERING_SECRET?: string }
+
+  beforeEach(() => {
+    fake = createFakeD1()
+    env = {
+      SYNC_DB: fake.db,
+      ALLOWED_ORIGINS: "https://perihelion.davidparker.se,https://emberglass.davidparker.se",
+      ANDROID_APK_CERT_SHA256: DEFAULT_ANDROID_CERT_SHA256_HEX.join(","),
+      SCAN_STEERING_SECRET: STEERING_SECRET,
+    } as unknown as Env & { SCAN_STEERING_SECRET?: string }
+  })
+
+  it("isolates discrete users' steering & private scan drops and deduplicates Open Library cron queries", async () => {
+    // User A submits steering signal
+    const putA = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/steering/perihelion/${VAULT_A}`, {
+        method: "PUT",
+        headers: {
+          Origin: "https://perihelion.davidparker.se",
+          Authorization: `Bearer ${TOKEN_A}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          discovery_focus: ["hard-sf", "first-contact"],
+          tag_weights: { "hard-sf": 1.6, "first-contact": 1.3 },
+          authors: [
+            { id: "adrian-tchaikovsky", name: "Adrian Tchaikovsky", tier: "core", tags: ["hard-sf"] },
+            { id: "alastair-reynolds", name: "Alastair Reynolds", tier: "core", tags: ["space-opera"] },
+          ],
+          edition_language: "en",
+          // Extra personal fields must be stripped silently
+          profile_name: "Secret Alice",
+          ratings: { "book-1": 5 },
+        }),
+      }),
+      env
+    )
+    expect(putA.status).toBe(200)
+
+    // User B submits overlapping author + different taste
+    const putB = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/steering/perihelion/${VAULT_B}`, {
+        method: "PUT",
+        headers: {
+          Origin: "https://perihelion.davidparker.se",
+          Authorization: `Bearer ${TOKEN_B}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          discovery_focus: ["temporal-paradox", "hard-sf"],
+          tag_weights: { "hard-sf": 1.2, "temporal-paradox": 1.5 },
+          authors: [
+            { id: "adrian-tchaikovsky", name: "Adrian Tchaikovsky", tier: "watchlist", tags: ["hard-sf"] },
+            { id: "ted-chiang", name: "Ted Chiang", tier: "core", tags: ["temporal-paradox"] },
+          ],
+          edition_language: "en",
+        }),
+      }),
+      env
+    )
+    expect(putB.status).toBe(200)
+
+    // Cross-user isolation: User B CANNOT read, overwrite, or delete User A's steering
+    const hijackGet = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/steering/perihelion/${VAULT_A}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${TOKEN_B}` },
+      }),
+      env
+    )
+    expect(hijackGet.status).toBe(403)
+
+    const hijackPut = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/steering/perihelion/${VAULT_A}`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${TOKEN_B}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ discovery_focus: ["hard-sf"], tag_weights: {}, authors: [] }),
+      }),
+      env
+    )
+    expect(hijackPut.status).toBe(403)
+
+    // Run weekly cron pass with mocked Open Library fetch
+    const requestedUrls: string[] = []
+    const fakeFetch: typeof fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
+      requestedUrls.push(url)
+      if (url.includes("Adrian%20Tchaikovsky")) {
+        return new Response(
+          JSON.stringify({
+            docs: [
+              {
+                key: "/works/OL9991W",
+                title: "Shroud of Stars",
+                author_name: ["Adrian Tchaikovsky"],
+                first_publish_year: 2027,
+                publish_date: ["2027-04-15"],
+                isbn: ["9781035012345"],
+                cover_i: 123456,
+                language: ["eng"],
+                subject: ["Science fiction", "Space exploration"],
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      }
+      if (url.includes("Ted%20Chiang")) {
+        return new Response(
+          JSON.stringify({
+            docs: [
+              {
+                key: "/works/OL9992W",
+                title: "Chronicle of Mirrors",
+                author_name: ["Ted Chiang"],
+                first_publish_year: 2027,
+                publish_date: ["2027-06-01"],
+                language: ["eng"],
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      }
+      return new Response(JSON.stringify({ docs: [] }), { status: 200 })
+    }
+
+    const summary = await runWeeklyScanPass({
+      db: fake.db,
+      fetchImpl: fakeFetch,
+      now: new Date("2027-01-05T04:15:00.000Z"),
+    })
+    expect(summary.vaults_scanned).toBe(2)
+    // Shared author Adrian Tchaikovsky AND shared theme hard-sf hit the in-memory cache!
+    expect(summary.cache_hits).toBeGreaterThanOrEqual(2)
+    expect(requestedUrls.filter((u) => u.includes("Adrian%20Tchaikovsky")).length).toBe(1)
+
+    // User A fetches their own private drop (gets Tchaikovsky, NOT Chiang!)
+    const dropA = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/scan-drop/perihelion/${VAULT_A}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${TOKEN_A}` },
+      }),
+      env
+    )
+    expect(dropA.status).toBe(200)
+    const dropAJson = (await dropA.json()) as { has_drop: boolean; books: Array<{ title: string; author: string }> }
+    expect(dropAJson.has_drop).toBe(true)
+    expect(dropAJson.books.map((b) => b.author)).toContain("Adrian Tchaikovsky")
+    expect(dropAJson.books.map((b) => b.author)).not.toContain("Ted Chiang")
+
+    // User B fetches their own private drop (gets BOTH Tchaikovsky and Chiang!)
+    const dropB = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/scan-drop/perihelion/${VAULT_B}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${TOKEN_B}` },
+      }),
+      env
+    )
+    expect(dropB.status).toBe(200)
+    const dropBJson = (await dropB.json()) as { has_drop: boolean; books: Array<{ author: string }> }
+    expect(dropBJson.books.map((b) => b.author)).toContain("Ted Chiang")
+
+    // Cross-user drop isolation: User A CANNOT read User B's drop!
+    const hijackDrop = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/scan-drop/perihelion/${VAULT_B}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${TOKEN_A}` },
+      }),
+      env
+    )
+    expect(hijackDrop.status).toBe(403)
+
+    // Anonymized aggregate for GitHub Actions requires SCAN_STEERING_SECRET and leaks ZERO vault IDs
+    const unauthAgg = await worker.fetch(
+      new Request("https://reading-sync.davidparker.workers.dev/v1/steering-aggregate/perihelion", {
+        method: "GET",
+        headers: { Authorization: "Bearer wrong-secret-token-value-12345" },
+      }),
+      env
+    )
+    expect(unauthAgg.status).toBe(403)
+
+    const okAgg = await worker.fetch(
+      new Request("https://reading-sync.davidparker.workers.dev/v1/steering-aggregate/perihelion", {
+        method: "GET",
+        headers: { Authorization: `Bearer ${STEERING_SECRET}` },
+      }),
+      env
+    )
+    expect(okAgg.status).toBe(200)
+    const aggText = await okAgg.text()
+    expect(aggText).not.toContain(VAULT_A)
+    expect(aggText).not.toContain(VAULT_B)
+    expect(aggText).not.toContain("Secret Alice")
+    const agg = JSON.parse(aggText) as {
+      active_vaults: number
+      tag_weights: Record<string, number>
+      authors: Array<{ name: string; tier: string }>
+    }
+    expect(agg.active_vaults).toBe(2)
+    expect(agg.tag_weights["hard-sf"]).toBe(1.4) // mean of 1.6 and 1.2
+    expect(agg.authors.map((a) => a.name)).toEqual(["Adrian Tchaikovsky", "Alastair Reynolds", "Ted Chiang"])
+
+    // Opt-out DELETE immediately purges BOTH steering and drop for User A without affecting User B
+    const delA = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/steering/perihelion/${VAULT_A}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${TOKEN_A}` },
+      }),
+      env
+    )
+    expect(delA.status).toBe(200)
+    expect(fake.steering.size).toBe(1)
+    expect(fake.drops.size).toBe(1)
   })
 })

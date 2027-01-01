@@ -181,7 +181,7 @@ export function AwardWatchDrawer({
 
         <div className="space-y-2 border-t border-neutral-200 pt-3 text-[11px] leading-relaxed text-neutral-500 dark:border-neutral-800">
           <p>
-            New honors also go into the Tuesday digest email and the RSS feed,
+            New shared-catalogue honors are also published to the RSS feed,
             so a feed reader can notify you between visits.
           </p>
           <a

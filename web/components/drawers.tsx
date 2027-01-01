@@ -30,7 +30,6 @@ import {
   ChevronDownIcon,
   CloudIcon,
   CloudOffIcon,
-  CloudUploadIcon,
   CompassIcon,
   CopyIcon,
   DownloadIcon,
@@ -47,6 +46,8 @@ import {
   OrbitIcon,
   PlusIcon,
   RefreshCwIcon,
+  RssIcon,
+  ShieldCheckIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
   StarIcon,
@@ -777,8 +778,8 @@ export function TasteDrawer({
               Taste Engine
             </DrawerTitle>
             <DrawerDescription className="text-xs text-neutral-500">
-              Live subgenre weights re-score every book and steer Tuesday&apos;s
-              Antigravity discovery run.
+              Live subgenre weights re-score every book in real time and steer
+              private weekly &amp; live scans.
             </DrawerDescription>
           </div>
           <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
@@ -802,8 +803,8 @@ export function TasteDrawer({
 
           <div className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/40">
             <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="font-medium">Watchlist Email Threshold</span>
-              <span className="font-mono font-semibold" title="Email when the chance you'd rate a book 4★ or more reaches this">
+              <span className="font-medium">High-Match Alert Threshold</span>
+              <span className="font-mono font-semibold" title="Highlight books when the chance you'd rate them 4★ or more reaches this">
                 {taste.email_threshold}% P(≥4★)
               </span>
             </div>
@@ -1042,41 +1043,24 @@ export function TasteDrawer({
 interface SyncDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onCommitGitHub: () => void
   onCopyUrl: (url: string) => void
-  onSaveSettings: (repo: string, branch: string, token: string) => void
-  onClearToken: () => void
-  initialRepo: string
-  initialBranch: string
-  initialToken: string
+  steeringEnabled: boolean
+  onToggleSteering: (enabled: boolean) => void
+  lastScanAt: string | null
+  fetchingReleases: boolean
+  onRefreshReleases: () => void
 }
 
 export function SyncDrawer({
   open,
   onOpenChange,
-  onCommitGitHub,
   onCopyUrl,
-  onSaveSettings,
-  onClearToken,
-  initialRepo,
-  initialBranch,
-  initialToken,
+  steeringEnabled,
+  onToggleSteering,
+  lastScanAt,
+  fetchingReleases,
+  onRefreshReleases,
 }: SyncDrawerProps) {
-  const [repo, setRepo] = React.useState(initialRepo)
-  const [branch, setBranch] = React.useState(initialBranch)
-  const [token, setToken] = React.useState(initialToken)
-
-  // Reset the form from saved settings each time the drawer opens.
-  const [wasOpen, setWasOpen] = React.useState(open)
-  if (open !== wasOpen) {
-    setWasOpen(open)
-    if (open) {
-      setRepo(initialRepo)
-      setBranch(initialBranch)
-      setToken(initialToken)
-    }
-  }
-
   const feeds = [
     { path: "api/upcoming.json", label: "Upcoming Releases JSON" },
     { path: "api/authors.json", label: "Authors JSON" },
@@ -1085,6 +1069,13 @@ export function SyncDrawer({
     { path: "feed.xml", label: "RSS Feed (.xml)" },
   ]
 
+  const lastScanLabel = React.useMemo(() => {
+    if (!lastScanAt) return "Scheduled automatically every week"
+    const d = new Date(lastScanAt)
+    if (Number.isNaN(d.getTime())) return "Scheduled automatically every week"
+    return `Last scanned ${d.toLocaleDateString([], { month: "short", day: "numeric" })} · ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+  }, [lastScanAt])
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange} side="right">
       <DrawerBackdrop className="bg-black/30" />
@@ -1092,12 +1083,12 @@ export function SyncDrawer({
         <div className="flex items-start justify-between gap-4">
           <div>
             <DrawerTitle className="text-lg font-semibold">
-              GitHub Sync &amp; Feeds
+              Live Scans &amp; Feeds
             </DrawerTitle>
             <DrawerDescription className="text-xs text-neutral-500">
-              Commit calibration changes to{" "}
-              <code>drphagefordays/perihelion</code> so Tuesday&apos;s
-              Antigravity run picks them up.
+              Your ratings, reading log, and personal notes stay zero-knowledge
+              encrypted in Cloud Sync. Private weekly scans use only anonymized
+              genre weights and active author names.
             </DrawerDescription>
           </div>
           <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
@@ -1106,73 +1097,62 @@ export function SyncDrawer({
         </div>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
-          <div className="space-y-2.5">
-            <label className="block space-y-1 text-xs">
-              <span className="font-mono text-[10px] uppercase text-neutral-500">
-                Repository (owner/repo)
+          <div className="space-y-3 rounded-lg border border-emerald-500/30 bg-emerald-950/10 p-3.5 dark:bg-emerald-950/20">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  <ShieldCheckIcon className="size-3.5" />
+                  <span>Private Weekly Scan Steering</span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  Automatically sends only anonymized subgenre weights &amp; followed
+                  authors to your private scan worker so weekly releases match
+                  your calibration without publishing personal data.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={steeringEnabled}
+                onClick={() => onToggleSteering(!steeringEnabled)}
+                className={`mt-0.5 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors ${
+                  steeringEnabled
+                    ? "justify-end border-emerald-500 bg-emerald-500/35"
+                    : "justify-start border-neutral-400 bg-neutral-300/60 dark:border-neutral-700 dark:bg-neutral-800"
+                }`}
+              >
+                <span
+                  className={`size-3.5 rounded-full transition-colors ${
+                    steeringEnabled ? "bg-emerald-400" : "bg-neutral-500"
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t border-emerald-500/20 pt-2.5">
+              <span className="font-mono text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                {lastScanLabel}
               </span>
-              <input
-                type="text"
-                value={repo}
-                onChange={(e) => setRepo(e.target.value)}
-                className="h-9 w-full rounded-md border border-neutral-200 bg-transparent px-3 text-sm dark:border-neutral-800"
-              />
-            </label>
-            <label className="block space-y-1 text-xs">
-              <span className="font-mono text-[10px] uppercase text-neutral-500">
-                Branch
-              </span>
-              <input
-                type="text"
-                value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-                className="h-9 w-full rounded-md border border-neutral-200 bg-transparent px-3 text-sm dark:border-neutral-800"
-              />
-            </label>
-            <label className="block space-y-1 text-xs">
-              <span className="font-mono text-[10px] uppercase text-neutral-500">
-                Fine-Grained GitHub PAT (stored only in browser)
-              </span>
-              <input
-                type="password"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                placeholder="github_pat_..."
-                className="h-9 w-full rounded-md border border-neutral-200 bg-transparent px-3 text-sm dark:border-neutral-800"
-              />
-            </label>
-            <div className="flex gap-2 pt-1">
               <Button
                 data-variant="solid"
-                className="h-8 flex-1 justify-center text-xs"
-                onClick={() => onSaveSettings(repo, branch, token)}
+                className="h-8 shrink-0 gap-1.5 text-xs"
+                disabled={fetchingReleases}
+                onClick={onRefreshReleases}
               >
-                Save Token
-              </Button>
-              <Button
-                data-variant="outline"
-                className="h-8 text-xs"
-                onClick={onCommitGitHub}
-              >
-                Commit Now
-              </Button>
-              <Button
-                data-variant="ghost"
-                className="h-8 text-xs text-neutral-500"
-                onClick={() => {
-                  setToken("")
-                  onClearToken()
-                }}
-              >
-                Clear
+                <RefreshCwIcon className={`size-3.5 ${fetchingReleases ? "animate-spin" : ""}`} />
+                <span>{fetchingReleases ? "Scanning…" : "Scan Now"}</span>
               </Button>
             </div>
           </div>
 
           <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
-            <div className="mb-2 font-mono text-[11px] uppercase text-neutral-500">
-              API &amp; Feeds
+            <div className="mb-1 font-mono text-[11px] uppercase text-neutral-500">
+              Shared Catalogue Feeds (Read-Only)
             </div>
+            <p className="mb-2.5 text-[11px] text-neutral-500">
+              Public RSS, calendar, and JSON feeds for the shared Perihelion
+              catalogue (contains no personal profile data).
+            </p>
             <div className="space-y-1.5">
               {feeds.map((f) => {
                 const fullUrl = `${GITHUB_PAGES_BASE}${f.path}`
@@ -1205,18 +1185,6 @@ export function SyncDrawer({
                 )
               })}
             </div>
-          </div>
-
-          <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
-            <div className="mb-1.5 font-mono text-[11px] uppercase text-neutral-500">
-              Gmail Reply Commands
-            </div>
-            <pre className="rounded-lg bg-neutral-900 p-3 font-mono text-xs text-neutral-100 dark:bg-neutral-900">
-{`promote Martha Wells
-watch Suzanne Palmer
-add Ted Chiang
-mute Some Author`}
-            </pre>
           </div>
         </div>
       </DrawerContent>
@@ -1662,8 +1630,8 @@ export function ProfileDrawer({
                       onOpenSyncDrawer()
                     }}
                   >
-                    <CloudUploadIcon className="size-3.5 text-indigo-400" />
-                    <span>Feeds &amp; GitHub</span>
+                    <RssIcon className="size-3.5 text-indigo-400" />
+                    <span>Feeds &amp; Scans</span>
                   </Button>
                 )}
               </div>

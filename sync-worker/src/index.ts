@@ -22,6 +22,20 @@ import {
   verifyPasskeyAuthentication,
   verifyPasskeyRegistration,
 } from "./webauthn"
+import {
+  MAX_STEERING_BODY_BYTES,
+  type ScanDropBook,
+  type ScanDropRow,
+  type ScanSteeringRow,
+  buildAnonymizedAggregate,
+  runWeeklyScanPass,
+  safeParseJson,
+  sanitizeSteeringPayload,
+} from "./steering"
+
+interface WorkerEnv extends Env {
+  SCAN_STEERING_SECRET?: string
+}
 
 const VALID_APPS = new Set(["perihelion", "emberglass"] as const)
 type SyncApp = "perihelion" | "emberglass"
@@ -982,6 +996,12 @@ async function handleVaultRequest(
     await env.SYNC_DB.prepare("DELETE FROM vaults WHERE vault_id = ? AND app = ?")
       .bind(vaultId, app)
       .run()
+    await env.SYNC_DB.prepare("DELETE FROM scan_steering WHERE vault_id = ? AND app = ?")
+      .bind(vaultId, app)
+      .run()
+    await env.SYNC_DB.prepare("DELETE FROM scan_drops WHERE vault_id = ? AND app = ?")
+      .bind(vaultId, app)
+      .run()
 
     logEvent({ event: "vault_deleted", app, status: 200, duration_ms: Date.now() - startedAt })
     return jsonResponse({ ok: true, deleted: true }, 200, origin, allowedOrigins)
@@ -990,8 +1010,289 @@ async function handleVaultRequest(
   return jsonResponse({ error: "method_not_allowed" }, 405, origin, allowedOrigins)
 }
 
+async function verifyVaultAuthForSteering(
+  env: WorkerEnv,
+  vaultId: string,
+  app: SyncApp,
+  presentedHashBytes: Uint8Array
+): Promise<boolean> {
+  const vaultRow = await env.SYNC_DB.prepare(
+    "SELECT auth_hash FROM vaults WHERE vault_id = ? AND app = ?"
+  )
+    .bind(vaultId, app)
+    .first<{ auth_hash: string }>()
+  if (vaultRow) {
+    const stored = hexToBytes(vaultRow.auth_hash)
+    if (!stored || !constantTimeEqual32(presentedHashBytes, stored)) return false
+  }
+  const existingSteering = await env.SYNC_DB.prepare(
+    "SELECT auth_hash FROM scan_steering WHERE vault_id = ? AND app = ?"
+  )
+    .bind(vaultId, app)
+    .first<{ auth_hash: string }>()
+  if (existingSteering) {
+    const stored = hexToBytes(existingSteering.auth_hash)
+    if (!stored || !constantTimeEqual32(presentedHashBytes, stored)) return false
+  }
+  const existingDrop = await env.SYNC_DB.prepare(
+    "SELECT auth_hash FROM scan_drops WHERE vault_id = ? AND app = ?"
+  )
+    .bind(vaultId, app)
+    .first<{ auth_hash: string }>()
+  if (existingDrop) {
+    const stored = hexToBytes(existingDrop.auth_hash)
+    if (!stored || !constantTimeEqual32(presentedHashBytes, stored)) return false
+  }
+  return true
+}
+
+async function handleSteeringRequest(
+  request: Request,
+  env: WorkerEnv,
+  app: SyncApp,
+  vaultId: string,
+  origin: string | null,
+  allowedOrigins: Set<string>,
+  startedAt: number
+): Promise<Response> {
+  const token = extractWriteToken(request)
+  if (!token) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin, allowedOrigins)
+  }
+  const presentedHashBytes = await sha256Bytes(token)
+  const presentedHashHex = bytesToHex(presentedHashBytes)
+
+  if (request.method === "GET") {
+    const row = await env.SYNC_DB.prepare(
+      "SELECT vault_id, app, auth_hash, discovery_focus_json, tag_weights_json, authors_json, edition_language, updated_at, last_scanned_at FROM scan_steering WHERE vault_id = ? AND app = ?"
+    )
+      .bind(vaultId, app)
+      .first<ScanSteeringRow>()
+    if (!row) {
+      return jsonResponse({ enabled: false, app }, 200, origin, allowedOrigins)
+    }
+    const stored = hexToBytes(row.auth_hash)
+    if (!stored || !constantTimeEqual32(presentedHashBytes, stored)) {
+      return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+    }
+    const focus = safeParseJson<string[]>(row.discovery_focus_json, [])
+    const authors = safeParseJson<unknown[]>(row.authors_json, [])
+    return jsonResponse(
+      {
+        enabled: true,
+        app,
+        updated_at: row.updated_at,
+        last_scanned_at: row.last_scanned_at,
+        author_count: authors.length,
+        focus_count: focus.length,
+      },
+      200,
+      origin,
+      allowedOrigins
+    )
+  }
+
+  if (request.method === "PUT") {
+    if (!requireJsonContentType(request)) {
+      return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
+    }
+    const authorized = await verifyVaultAuthForSteering(env, vaultId, app, presentedHashBytes)
+    if (!authorized) {
+      return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+    }
+    const bodyRead = await readBoundedUtf8(request, MAX_STEERING_BODY_BYTES)
+    if (!bodyRead.ok) {
+      return jsonResponse({ error: bodyRead.error }, bodyRead.status, origin, allowedOrigins)
+    }
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(bodyRead.text)
+    } catch {
+      return jsonResponse({ error: "invalid_json" }, 400, origin, allowedOrigins)
+    }
+    const clean = sanitizeSteeringPayload(parsed)
+    if (!clean) {
+      return jsonResponse({ error: "invalid_steering_payload" }, 400, origin, allowedOrigins)
+    }
+
+    const now = new Date().toISOString()
+    await env.SYNC_DB.prepare(
+      "INSERT INTO scan_steering (vault_id, app, auth_hash, discovery_focus_json, tag_weights_json, authors_json, edition_language, updated_at, last_scanned_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL) ON CONFLICT(vault_id, app) DO UPDATE SET auth_hash = excluded.auth_hash, discovery_focus_json = excluded.discovery_focus_json, tag_weights_json = excluded.tag_weights_json, authors_json = excluded.authors_json, edition_language = excluded.edition_language, updated_at = excluded.updated_at"
+    )
+      .bind(
+        vaultId,
+        app,
+        presentedHashHex,
+        JSON.stringify(clean.discovery_focus),
+        JSON.stringify(clean.tag_weights),
+        JSON.stringify(clean.authors),
+        clean.edition_language,
+        now
+      )
+      .run()
+
+    const saved = await env.SYNC_DB.prepare(
+      "SELECT updated_at, last_scanned_at FROM scan_steering WHERE vault_id = ? AND app = ?"
+    )
+      .bind(vaultId, app)
+      .first<{ updated_at: string; last_scanned_at: string | null }>()
+
+    logEvent({
+      event: "steering_updated",
+      app,
+      status: 200,
+      authors: clean.authors.length,
+      focus: clean.discovery_focus.length,
+      duration_ms: Date.now() - startedAt,
+    })
+    return jsonResponse(
+      {
+        ok: true,
+        app,
+        updated_at: saved?.updated_at ?? now,
+        last_scanned_at: saved?.last_scanned_at ?? null,
+      },
+      200,
+      origin,
+      allowedOrigins
+    )
+  }
+
+  if (request.method === "DELETE") {
+    const authorized = await verifyVaultAuthForSteering(env, vaultId, app, presentedHashBytes)
+    if (!authorized) {
+      return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+    }
+    await env.SYNC_DB.prepare("DELETE FROM scan_steering WHERE vault_id = ? AND app = ?")
+      .bind(vaultId, app)
+      .run()
+    await env.SYNC_DB.prepare("DELETE FROM scan_drops WHERE vault_id = ? AND app = ?")
+      .bind(vaultId, app)
+      .run()
+    logEvent({ event: "steering_deleted", app, status: 200, duration_ms: Date.now() - startedAt })
+    return jsonResponse({ ok: true, deleted: true }, 200, origin, allowedOrigins)
+  }
+
+  return jsonResponse({ error: "method_not_allowed" }, 405, origin, allowedOrigins)
+}
+
+async function handleScanDropRequest(
+  request: Request,
+  env: WorkerEnv,
+  app: SyncApp,
+  vaultId: string,
+  sinceParam: string | null,
+  origin: string | null,
+  allowedOrigins: Set<string>,
+  startedAt: number
+): Promise<Response> {
+  if (request.method !== "GET") {
+    return jsonResponse({ error: "method_not_allowed" }, 405, origin, allowedOrigins)
+  }
+  const token = extractWriteToken(request)
+  if (!token) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin, allowedOrigins)
+  }
+  const presentedHashBytes = await sha256Bytes(token)
+
+  const drop = await env.SYNC_DB.prepare(
+    "SELECT vault_id, app, auth_hash, scanned_at, books_json, stats_json FROM scan_drops WHERE vault_id = ? AND app = ?"
+  )
+    .bind(vaultId, app)
+    .first<ScanDropRow>()
+
+  if (!drop) {
+    return jsonResponse({ has_drop: false, app, scanned_at: null, books: [] }, 200, origin, allowedOrigins)
+  }
+
+  const stored = hexToBytes(drop.auth_hash)
+  if (!stored || !constantTimeEqual32(presentedHashBytes, stored)) {
+    return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+  }
+
+  if (sinceParam && drop.scanned_at <= sinceParam) {
+    return jsonResponse(
+      { has_drop: false, app, scanned_at: drop.scanned_at, books: [] },
+      200,
+      origin,
+      allowedOrigins
+    )
+  }
+
+  const books = safeParseJson<ScanDropBook[]>(drop.books_json, [])
+  const stats = safeParseJson<Record<string, unknown>>(drop.stats_json, {})
+  logEvent({
+    event: "scan_drop_fetched",
+    app,
+    status: 200,
+    books: books.length,
+    duration_ms: Date.now() - startedAt,
+  })
+  return jsonResponse(
+    {
+      has_drop: books.length > 0,
+      app,
+      scanned_at: drop.scanned_at,
+      books,
+      stats,
+    },
+    200,
+    origin,
+    allowedOrigins
+  )
+}
+
+async function handleSteeringAggregateRequest(
+  request: Request,
+  env: WorkerEnv,
+  app: SyncApp,
+  origin: string | null,
+  allowedOrigins: Set<string>,
+  startedAt: number
+): Promise<Response> {
+  if (request.method !== "GET") {
+    return jsonResponse({ error: "method_not_allowed" }, 405, origin, allowedOrigins)
+  }
+  const configuredSecret = (env.SCAN_STEERING_SECRET ?? "").trim()
+  if (configuredSecret.length < 16) {
+    return jsonResponse({ error: "steering_export_disabled" }, 503, origin, allowedOrigins)
+  }
+  const authHeader = request.headers.get("Authorization") ?? ""
+  const match = /^Bearer\s+(\S{16,256})$/i.exec(authHeader.trim())
+  if (!match) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin, allowedOrigins)
+  }
+  const [presentedHash, expectedHash] = await Promise.all([
+    sha256Bytes(match[1]),
+    sha256Bytes(configuredSecret),
+  ])
+  if (!constantTimeEqual32(presentedHash, expectedHash)) {
+    logEvent({ event: "steering_aggregate_forbidden", app, status: 403 })
+    return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+  }
+
+  const now = new Date()
+  const cutoffIso = new Date(now.getTime() - 90 * 86_400_000).toISOString()
+  const rowsRes = await env.SYNC_DB.prepare(
+    "SELECT vault_id, app, auth_hash, discovery_focus_json, tag_weights_json, authors_json, edition_language, updated_at, last_scanned_at FROM scan_steering WHERE app = ? AND updated_at >= ?"
+  )
+    .bind(app, cutoffIso)
+    .all<ScanSteeringRow>()
+
+  const aggregate = buildAnonymizedAggregate(app, rowsRes.results ?? [], now.toISOString())
+  logEvent({
+    event: "steering_aggregate_served",
+    app,
+    status: 200,
+    active_vaults: aggregate.active_vaults,
+    authors: aggregate.authors.length,
+    duration_ms: Date.now() - startedAt,
+  })
+  return jsonResponse(aggregate, 200, origin, allowedOrigins)
+}
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const startedAt = Date.now()
     const origin = request.headers.get("Origin")
     const allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS)
@@ -1017,6 +1318,7 @@ export default {
             apps: ["perihelion", "emberglass"],
             encryption: "client-side-hkdf-aes-256-gcm-v2",
             passkeys: "webauthn-prf-zero-knowledge-v1",
+            steering: "multi-user-split-plane-v1",
           },
           200,
           origin,
@@ -1047,6 +1349,60 @@ export default {
       const pkDelMatch = /^\/v1\/passkey\/credential\/([0-9a-f]{64})\/([A-Za-z0-9_-]{16,1400})$/.exec(url.pathname)
       if (pkDelMatch && request.method === "DELETE") {
         return await handlePasskeyListOrDelete(request, env, pkDelMatch[1], pkDelMatch[2], origin, allowedOrigins)
+      }
+
+      // Server-to-server anonymized aggregate steering endpoint (for weekly GitHub Actions enrichment)
+      const aggMatch = /^\/v1\/steering-aggregate\/([a-z]+)$/.exec(url.pathname)
+      if (aggMatch) {
+        const [, rawApp] = aggMatch
+        if (!VALID_APPS.has(rawApp as SyncApp)) {
+          return jsonResponse({ error: "invalid_app" }, 400, origin, allowedOrigins)
+        }
+        return await handleSteeringAggregateRequest(
+          request,
+          env,
+          rawApp as SyncApp,
+          origin,
+          allowedOrigins,
+          startedAt
+        )
+      }
+
+      // Per-vault anonymized steering signal routes
+      const steeringMatch = /^\/v1\/steering\/([a-z]+)\/([0-9a-f]{64})$/.exec(url.pathname)
+      if (steeringMatch) {
+        const [, rawApp, vaultId] = steeringMatch
+        if (!VALID_APPS.has(rawApp as SyncApp)) {
+          return jsonResponse({ error: "invalid_app" }, 400, origin, allowedOrigins)
+        }
+        return await handleSteeringRequest(
+          request,
+          env,
+          rawApp as SyncApp,
+          vaultId,
+          origin,
+          allowedOrigins,
+          startedAt
+        )
+      }
+
+      // Per-vault private weekly scan drop route
+      const dropMatch = /^\/v1\/scan-drop\/([a-z]+)\/([0-9a-f]{64})$/.exec(url.pathname)
+      if (dropMatch) {
+        const [, rawApp, vaultId] = dropMatch
+        if (!VALID_APPS.has(rawApp as SyncApp)) {
+          return jsonResponse({ error: "invalid_app" }, 400, origin, allowedOrigins)
+        }
+        return await handleScanDropRequest(
+          request,
+          env,
+          rawApp as SyncApp,
+          vaultId,
+          url.searchParams.get("since"),
+          origin,
+          allowedOrigins,
+          startedAt
+        )
       }
 
       const match = /^\/v1\/vault\/([a-z]+)\/([0-9a-f]{64})$/.exec(url.pathname)
@@ -1082,4 +1438,32 @@ export default {
       return jsonResponse({ error: "internal_server_error" }, 500, origin, allowedOrigins)
     }
   },
-} satisfies ExportedHandler<Env>
+
+  async scheduled(_controller: ScheduledController, env: WorkerEnv): Promise<void> {
+    const startedAt = Date.now()
+    try {
+      await env.SYNC_DB.prepare("DELETE FROM passkey_challenges WHERE expires_at < ?")
+        .bind(Date.now())
+        .run()
+    } catch {
+      // Non-fatal challenge cleanup
+    }
+    try {
+      const summary = await runWeeklyScanPass({ db: env.SYNC_DB })
+      logEvent({
+        event: "weekly_scan_pass_completed",
+        ...summary,
+        duration_ms: Date.now() - startedAt,
+      })
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          service: "reading-sync",
+          event: "weekly_scan_pass_error",
+          error: error instanceof Error ? error.message : String(error),
+          duration_ms: Date.now() - startedAt,
+        })
+      )
+    }
+  },
+} satisfies ExportedHandler<WorkerEnv>

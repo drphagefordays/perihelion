@@ -25,6 +25,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  "triggers": {
+    "crons": ["15 4 * * *"]
+  },
   "vars": {
     "ALLOWED_ORIGINS": "https://perihelion.davidparker.se,https://emberglass.davidparker.se,https://perihelion.appassets.androidplatform.net,https://emberglass.appassets.androidplatform.net",
     "ANDROID_APK_CERT_SHA256": "9c5fbb14e1825ec3dfb755cae75acfaa5469730317f91e843e3a85afe05a3f7d,84c5d3980cb70983d9dedb7b2e1e3519b29e0dff745e77e92dd675c0a22f51cf"
