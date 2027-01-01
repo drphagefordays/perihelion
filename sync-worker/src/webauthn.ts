@@ -68,10 +68,30 @@ function hexToBytes32(hex: string): Uint8Array | null {
   return out
 }
 
+function bytesToStdBase64(bytes: Uint8Array): string {
+  let bin = ""
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i])
+  }
+  return btoa(bin)
+}
+
 export function androidApkOriginFromCertSha256Hex(hex: string): string | null {
   const bytes = hexToBytes32(hex)
   if (!bytes) return null
   return `android:apk-key-hash:${bytesToBase64Url(bytes)}`
+}
+
+export function androidApkOriginVariantsFromCertSha256Hex(hex: string): string[] {
+  const bytes = hexToBytes32(hex)
+  if (!bytes) return []
+  const b64url = bytesToBase64Url(bytes)
+  const stdB64 = bytesToStdBase64(bytes)
+  return [
+    `android:apk-key-hash:${b64url}`,
+    `android:apk-key-hash:${stdB64}`,
+    `android:apk-key-hash-sha256:${b64url}`,
+  ]
 }
 
 export function constantTimeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
@@ -103,8 +123,9 @@ export function buildAllowedWebAuthnOrigins(
     }
   }
   for (const hex of certHexes) {
-    const apkOrigin = androidApkOriginFromCertSha256Hex(hex)
-    if (apkOrigin) set.add(apkOrigin)
+    for (const apkOrigin of androidApkOriginVariantsFromCertSha256Hex(hex)) {
+      set.add(apkOrigin)
+    }
   }
   return set
 }
