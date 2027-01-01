@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   CANONICAL_PASSKEY_RP_ID,
-  EMBERGLASS_FALLBACK_RP_ID,
+  PERIHELION_FALLBACK_RP_ID,
   bytesToBase64Url,
   candidateRpIdsForHost,
   computePrfEvalSalt,
@@ -105,13 +105,13 @@ describe("passkey-auth zero-knowledge key wrapping", () => {
     ).rejects.toThrow(/passphrase/i)
   })
 
-  it("selects shared Related Origin RP ID first on Emberglass with fallback", () => {
-    expect(candidateRpIdsForHost("perihelion.davidparker.se")).toEqual([
-      CANONICAL_PASSKEY_RP_ID,
-    ])
+  it("selects shared Related Origin RP ID first on Perihelion with fallback", () => {
     expect(candidateRpIdsForHost("emberglass.davidparker.se")).toEqual([
       CANONICAL_PASSKEY_RP_ID,
-      EMBERGLASS_FALLBACK_RP_ID,
+    ])
+    expect(candidateRpIdsForHost("perihelion.davidparker.se")).toEqual([
+      CANONICAL_PASSKEY_RP_ID,
+      PERIHELION_FALLBACK_RP_ID,
     ])
     expect(candidateRpIdsForHost("localhost")).toEqual(["localhost"])
   })
