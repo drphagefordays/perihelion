@@ -67,6 +67,8 @@ export function OrbitalBridge({
   const [zoom, setZoom] = React.useState(1)
   const [dragging, setDragging] = React.useState(false)
   const dragOrigin = React.useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null)
+  const activePointers = React.useRef<Map<number, { x: number; y: number }>>(new Map())
+  const pinchOrigin = React.useRef<{ dist: number; baseZoom: number } | null>(null)
   const [hovered, setHovered] = React.useState<{
     book: ScoredBook
     clientX: number
@@ -251,12 +253,31 @@ export function OrbitalBridge({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button")) return
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    e.currentTarget.setPointerCapture(e.pointerId)
+    if (activePointers.current.size === 2) {
+      const [p1, p2] = [...activePointers.current.values()]
+      const dist = Math.max(24, Math.hypot(p2.x - p1.x, p2.y - p1.y))
+      pinchOrigin.current = { dist, baseZoom: zoom }
+      dragOrigin.current = null
+      setDragging(false)
+      return
+    }
     setDragging(true)
     dragOrigin.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false }
-    e.currentTarget.setPointerCapture(e.pointerId)
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointers.current.has(e.pointerId)) {
+      activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
+    if (activePointers.current.size >= 2 && pinchOrigin.current) {
+      const [p1, p2] = [...activePointers.current.values()]
+      const dist = Math.max(24, Math.hypot(p2.x - p1.x, p2.y - p1.y))
+      const ratio = dist / pinchOrigin.current.dist
+      setZoom(Math.max(0.6, Math.min(2.3, Number((pinchOrigin.current.baseZoom * ratio).toFixed(3)))))
+      return
+    }
     const orig = dragOrigin.current
     if (!orig) return
     const dx = e.clientX - orig.x
@@ -269,6 +290,10 @@ export function OrbitalBridge({
   }
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointers.current.delete(e.pointerId)
+    if (activePointers.current.size < 2) {
+      pinchOrigin.current = null
+    }
     const orig = dragOrigin.current
     dragOrigin.current = null
     setDragging(false)

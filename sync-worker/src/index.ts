@@ -30,7 +30,23 @@ const MAX_BODY_BYTES = 560_000
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://perihelion.davidparker.se",
   "https://emberglass.davidparker.se",
+  "https://perihelion.appassets.androidplatform.net",
+  "https://emberglass.appassets.androidplatform.net",
 ]
+
+function decodedBase64Length(b64: string): number | null {
+  if (!b64 || !BASE64_RE.test(b64)) return null
+  const normalized = b64.replace(/-/g, "+").replace(/_/g, "/")
+  const padMod = normalized.length % 4
+  if (padMod === 1) return null
+  const padded = padMod === 0 ? normalized : normalized + "=".repeat(4 - padMod)
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(padded)) return null
+  try {
+    return atob(padded).length
+  } catch {
+    return null
+  }
+}
 
 interface VaultRow {
   vault_id: string
@@ -84,14 +100,21 @@ function isAllowedOrigin(origin: string | null, allowed: Set<string>): boolean {
 }
 
 function buildHeaders(origin: string | null, allowed: Set<string>, allowAnyOrigin = false): Headers {
+  const originAllowed = Boolean(origin && isAllowedOrigin(origin, allowed))
   const headers = new Headers({
-    "Cache-Control": "no-store",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
     "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": allowAnyOrigin || originAllowed ? "cross-origin" : "same-origin",
     Vary: "Origin",
   })
   if (allowAnyOrigin) {
     headers.set("Access-Control-Allow-Origin", "*")
-  } else if (origin && isAllowedOrigin(origin, allowed)) {
+  } else if (origin && originAllowed) {
     headers.set("Access-Control-Allow-Origin", origin)
     headers.set("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS")
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type")
@@ -214,7 +237,12 @@ function validatePutBody(raw: unknown): { ok: true; body: PutVaultBody } | { ok:
     return { ok: false, error: "invalid_encoding" }
   }
   const iv = obj.iv
-  if (typeof iv !== "string" || iv.length < 16 || iv.length > 24 || !BASE64_RE.test(iv)) {
+  if (
+    typeof iv !== "string" ||
+    iv.length < 16 ||
+    iv.length > 24 ||
+    decodedBase64Length(iv) !== 12
+  ) {
     return { ok: false, error: "invalid_iv" }
   }
   const ciphertext = obj.ciphertext
@@ -222,7 +250,7 @@ function validatePutBody(raw: unknown): { ok: true; body: PutVaultBody } | { ok:
     typeof ciphertext !== "string" ||
     ciphertext.length === 0 ||
     ciphertext.length > MAX_CIPHERTEXT_CHARS ||
-    !BASE64_RE.test(ciphertext)
+    decodedBase64Length(ciphertext) === null
   ) {
     return { ok: false, error: "invalid_ciphertext" }
   }
@@ -301,6 +329,12 @@ async function handleVaultRequest(
   }
 
   if (request.method === "PUT") {
+    const contentType = request.headers.get("Content-Type") ?? ""
+    if (!contentType.toLowerCase().startsWith("application/json")) {
+      logEvent({ event: "vault_put_bad_content_type", app, status: 415 })
+      return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
+    }
+
     const rawBody = await readBoundedUtf8(request, MAX_BODY_BYTES)
     if (!rawBody.ok) {
       logEvent({ event: "vault_put_rejected", app, status: rawBody.status, error: rawBody.error })

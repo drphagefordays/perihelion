@@ -11,15 +11,30 @@ import {
   FolderOpenIcon,
   HardDriveIcon,
   KeyRoundIcon,
+  LayersIcon,
   Link2Icon,
   Link2OffIcon,
   Loader2Icon,
   LockIcon,
   RefreshCwIcon,
+  Share2Icon,
+  SparklesIcon,
   UploadIcon,
   UserIcon,
 } from "lucide-react"
-import { type CloudSyncState, buildMagicSyncLink, isValidSyncKey } from "@/lib/cloud-sync"
+import {
+  type CloudSyncState,
+  buildCompanionRealmSyncLink,
+  buildMagicSyncLink,
+  isValidSyncKey,
+} from "@/lib/cloud-sync"
+import {
+  copyViaAndroidBridge,
+  isAndroidPortal,
+  openAndroidPortal,
+  shareViaAndroidBridge,
+  switchAndroidSkin,
+} from "@/lib/android-bridge"
 
 export interface SaveProfilePopoverProps {
   profileName: string
@@ -80,6 +95,7 @@ export function SaveProfilePopover({
   const [restoring, setRestoring] = React.useState(false)
   const [restoreErr, setRestoreErr] = React.useState<string | null>(null)
   const [showFileBackup, setShowFileBackup] = React.useState(false)
+  const androidPortal = isAndroidPortal()
 
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const importInputRef = React.useRef<HTMLInputElement>(null)
@@ -104,10 +120,15 @@ export function SaveProfilePopover({
 
   const copyText = (text: string, which: "key" | "link") => {
     if (!text) return
-    void navigator.clipboard?.writeText(text).then(() => {
+    const markCopied = () => {
       setCopiedWhat(which)
       window.setTimeout(() => setCopiedWhat((cur) => (cur === which ? null : cur)), 1800)
-    })
+    }
+    if (copyViaAndroidBridge(text)) {
+      markCopied()
+      return
+    }
+    void navigator.clipboard?.writeText(text).then(markCopied)
   }
 
   const handleRestoreSubmit = async (e: React.FormEvent) => {
@@ -262,8 +283,8 @@ export function SaveProfilePopover({
               </button>
             </div>
             <p className="mt-1 text-[10.5px] leading-snug text-slate-300/85">
-              Encrypted in your browser before upload. No login or save files needed—just save your Sync Key below to
-              open this radar on any other device.
+              End-to-end AES-256-GCM encrypted. One Unified Sync Key unlocks both Perihelion &amp; Emberglass across Web
+              and Android.
             </p>
             {cloudSyncError && (
               <p className="mt-1.5 rounded bg-amber-950/60 px-2 py-1 text-[10px] text-amber-200">{cloudSyncError}</p>
@@ -307,6 +328,46 @@ export function SaveProfilePopover({
                     <span>Use Sync Key</span>
                   </button>
                 </div>
+
+                {androidPortal ? (
+                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false)
+                        switchAndroidSkin("emberglass")
+                      }}
+                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-amber-500/45 bg-amber-950/35 px-2 py-1.5 font-mono text-[9.5px] font-semibold text-amber-200 uppercase hover:border-amber-300"
+                    >
+                      <SparklesIcon className="size-3 text-amber-300" />
+                      <span>Emberglass</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        shareViaAndroidBridge(
+                          "Unified Reading Sync Link",
+                          buildMagicSyncLink(cloudSyncKey)
+                        )
+                      }}
+                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0d1424] px-2 py-1.5 font-mono text-[9.5px] text-slate-200 uppercase hover:border-cyan-400/70"
+                    >
+                      <Share2Icon className="size-3 text-cyan-300" />
+                      <span>Share Link</span>
+                    </button>
+                  </div>
+                ) : (
+                  <a
+                    href={buildCompanionRealmSyncLink(cloudSyncKey, "perihelion")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                    className="mt-1 flex items-center justify-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-950/25 px-2.5 py-1.5 font-mono text-[9.5px] font-semibold text-amber-200 uppercase transition-colors hover:border-amber-300 hover:bg-amber-900/35"
+                  >
+                    <LayersIcon className="size-3 text-amber-300" />
+                    <span>Open Emberglass with Unified Key ↗</span>
+                  </a>
+                )}
               </div>
             )}
 
@@ -434,16 +495,29 @@ export function SaveProfilePopover({
 
           {/* Footer Links */}
           <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false)
-                onOpenWelcomeWizard()
-              }}
-              className="cursor-pointer font-mono text-[9.5px] text-amber-300 hover:underline"
-            >
-              Open Setup Wizard
-            </button>
+            {androidPortal ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  openAndroidPortal()
+                }}
+                className="cursor-pointer font-mono text-[9.5px] font-semibold text-cyan-300 hover:underline"
+              >
+                ← Skin Portal
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  onOpenWelcomeWizard()
+                }}
+                className="cursor-pointer font-mono text-[9.5px] text-amber-300 hover:underline"
+              >
+                Open Setup Wizard
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

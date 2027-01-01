@@ -26,6 +26,6 @@
     }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://perihelion.davidparker.se,https://emberglass.davidparker.se"
+    "ALLOWED_ORIGINS": "https://perihelion.davidparker.se,https://emberglass.davidparker.se,https://perihelion.appassets.androidplatform.net,https://emberglass.appassets.androidplatform.net"
   }
 }

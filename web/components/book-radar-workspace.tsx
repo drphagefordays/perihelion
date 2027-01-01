@@ -45,6 +45,7 @@ import {
   SlidersHorizontalIcon,
   SparklesIcon,
   StarIcon,
+  LayersIcon,
   UsersIcon,
   WaypointsIcon,
   XIcon,
@@ -180,11 +181,22 @@ import { firstSubgenreEmblem, patchSrcById, spritePath } from "@/lib/assets"
 import {
   horizonCutoff,
   buildDynamicThemes,
+  ensureHorizonSeed,
   pickHorizonNudges,
   slugifyTheme,
   themeDistribution,
   themeSearchQuery,
 } from "@/lib/themes"
+import {
+  copyViaAndroidBridge,
+  exportViaAndroidBridge,
+  getSharedAndroidSyncKey,
+  isAndroidPortal,
+  openAndroidPortal,
+  publishSkinSummaryToPortal,
+  registerAndroidBackHandler,
+  syncSharedAndroidVaultKey,
+} from "@/lib/android-bridge"
 import { SpriteAnimation } from "./sprite-animation"
 import { DecodedText } from "./decoded-text"
 import { OrbitalBridge } from "./orbital-bridge"
@@ -412,6 +424,7 @@ export function BookRadarWorkspace({
   const [rankDrawerOpen, setRankDrawerOpen] = React.useState(false)
   const [activeCelebration, setActiveCelebration] = React.useState<TelemetryCelebrationPayload | null>(null)
   const [floatingTp, setFloatingTp] = React.useState<{ delta: number; seq: number } | null>(null)
+  const [androidPortal, setAndroidPortal] = React.useState(false)
 
   const fileHandleRef = React.useRef<LocalFileHandle | null>(null)
   const progressionRecordRef = React.useRef<ProgressionRecord | null>(null)
@@ -484,13 +497,38 @@ export function BookRadarWorkspace({
           const isDefault = profileId === "default"
           const activeLang = normalizeEditionLanguage(localStorage.getItem(PREFERRED_LANGUAGE_KEY))
           const { books: cleanedBooks, removedCount } = dedupeLiveBooks(snapshot.booksData.books, activeLang)
-          const nextBooksData =
+          const dedupedBooksData =
             removedCount > 0 ? { ...snapshot.booksData, books: cleanedBooks } : snapshot.booksData
+          const seeded = ensureHorizonSeed(
+            {
+              authorsData: snapshot.authorsData,
+              tasteData: snapshot.tasteData,
+              booksData: dedupedBooksData,
+            },
+            initialTaste,
+            initialBooks,
+            { skipIfBlank: true }
+          )
           // Keep user's saved personal memory intact on load; surface an
           // opt-in update banner when upstream catalog data has changed.
-          setAuthorsData(snapshot.authorsData)
-          setTasteData(snapshot.tasteData)
-          setBooksData(nextBooksData)
+          setAuthorsData(seeded.state.authorsData)
+          setTasteData(seeded.state.tasteData)
+          setBooksData(seeded.state.booksData)
+          if (removedCount > 0 || seeded.addedThemes > 0 || seeded.addedBooks > 0) {
+            try {
+              localStorage.setItem(
+                profileStorageKey(profileId),
+                JSON.stringify({
+                  ...saved,
+                  authorsData: seeded.state.authorsData,
+                  tasteData: seeded.state.tasteData,
+                  booksData: seeded.state.booksData,
+                })
+              )
+            } catch {
+              // Ignore storage quota errors
+            }
+          }
           setDirty(isDefault && saved.synced !== true)
 
           const seenFp = localStorage.getItem(catalogFpKey(profileId))
@@ -653,6 +691,7 @@ export function BookRadarWorkspace({
       }
       cloudMetaRef.current = nextMeta
       saveCloudSyncMeta(cloudSyncStorageKey("perihelion", pid), nextMeta)
+      syncSharedAndroidVaultKey(normalized)
       setCloudSyncKey(normalized)
       setCloudSyncVersion(res.version)
       setCloudSyncLastAt(res.updatedAt)
@@ -729,6 +768,7 @@ export function BookRadarWorkspace({
       setActiveProfileId(validActive)
       loadProfileData(validActive)
       setDiskSupported(supportsFileSystemAccess())
+      setAndroidPortal(isAndroidPortal())
 
       const savedLang = normalizeEditionLanguage(localStorage.getItem(PREFERRED_LANGUAGE_KEY))
       preferredLanguageRef.current = savedLang
@@ -795,6 +835,7 @@ export function BookRadarWorkspace({
             }
             cloudMetaRef.current = nextMeta
             saveCloudSyncMeta(cloudSyncStorageKey("perihelion", validActive), nextMeta)
+            syncSharedAndroidVaultKey(hashSyncKey)
             setCloudSyncKey(hashSyncKey)
             setCloudSyncVersion(0)
             setCloudSyncLastAt(null)
@@ -802,14 +843,21 @@ export function BookRadarWorkspace({
           }
         })
       } else {
-        const meta = ensureCloudSyncMeta(cloudSyncStorageKey("perihelion", validActive))
+        const storageKey = cloudSyncStorageKey("perihelion", validActive)
+        const sharedAndroidKey = getSharedAndroidSyncKey()
+        let meta = ensureCloudSyncMeta(storageKey)
+        if (sharedAndroidKey && meta.version === 0 && meta.syncKey !== sharedAndroidKey) {
+          meta = { ...meta, syncKey: sharedAndroidKey }
+          saveCloudSyncMeta(storageKey, meta)
+        }
+        syncSharedAndroidVaultKey(meta.syncKey)
         cloudMetaRef.current = meta
         setCloudSyncKey(meta.syncKey)
         setCloudSyncVersion(meta.version)
         setCloudSyncLastAt(meta.lastSyncedAt)
         setCloudSyncStatus(meta.version > 0 ? "synced" : "idle")
 
-        if (meta.version > 0) {
+        if (meta.version > 0 || Boolean(sharedAndroidKey)) {
           void pullCloudProfile({ app: "perihelion", syncKey: meta.syncKey }).then((res) => {
             if (res.status === "ok" && res.version > meta.version) {
               const cur = latestRef.current
@@ -1065,17 +1113,21 @@ export function BookRadarWorkspace({
   const handleExportProfile = () => {
     const cur = latestRef.current
     const payload = buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData)
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json",
-    })
-    const a = document.createElement("a")
+    const jsonText = JSON.stringify(payload, null, 2)
     const nameSlug = payload.profile_name ? slugify(payload.profile_name) : ""
-    a.href = URL.createObjectURL(blob)
-    a.download = nameSlug
+    const filename = nameSlug
       ? `perihelion-${nameSlug}-profile-${localIsoDate()}.json`
       : `perihelion-profile-${localIsoDate()}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 0)
+    if (!exportViaAndroidBridge(filename, "application/json", jsonText)) {
+      const blob = new Blob([jsonText], {
+        type: "application/json",
+      })
+      const a = document.createElement("a")
+      a.href = URL.createObjectURL(blob)
+      a.download = filename
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 0)
+    }
     try {
       localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
     } catch {
@@ -1133,10 +1185,11 @@ export function BookRadarWorkspace({
       }
       progressionHydratedRef.current = false
       prevPointsRef.current = null
-      setAuthorsData(env.state.authorsData)
-      setTasteData(env.state.tasteData)
-      setBooksData(env.state.booksData)
-      persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData, undefined, opts)
+      const seeded = ensureHorizonSeed(env.state, initialTaste, initialBooks, { skipIfBlank: true }).state
+      setAuthorsData(seeded.authorsData)
+      setTasteData(seeded.tasteData)
+      setBooksData(seeded.booksData)
+      persistLocal(seeded.authorsData, seeded.tasteData, seeded.booksData, undefined, opts)
       try {
         localStorage.setItem(INITIATED_KEY, "custom")
         localStorage.setItem(PROFILE_WIZARD_KEY, "done")
@@ -1152,7 +1205,7 @@ export function BookRadarWorkspace({
       setCanCloseOnboarding(true)
       setOnboardingOpen(false)
     },
-    [persistLocal]
+    [persistLocal, initialTaste, initialBooks]
   )
   React.useEffect(() => {
     applyEnvelopeRef.current = applyMemoryEnvelope
@@ -1170,10 +1223,11 @@ export function BookRadarWorkspace({
       if (!snapshot) {
         throw new Error(issues[0] ?? "Invalid Perihelion profile JSON")
       }
-      setAuthorsData(snapshot.authorsData)
-      setTasteData(snapshot.tasteData)
-      setBooksData(snapshot.booksData)
-      persistLocal(snapshot.authorsData, snapshot.tasteData, snapshot.booksData)
+      const seededSnap = ensureHorizonSeed(snapshot, initialTaste, initialBooks, { skipIfBlank: true }).state
+      setAuthorsData(seededSnap.authorsData)
+      setTasteData(seededSnap.tasteData)
+      setBooksData(seededSnap.booksData)
+      persistLocal(seededSnap.authorsData, seededSnap.tasteData, seededSnap.booksData)
       try {
         localStorage.setItem(INITIATED_KEY, "custom")
         localStorage.setItem(PROFILE_WIZARD_KEY, "done")
@@ -2464,14 +2518,22 @@ export function BookRadarWorkspace({
     }
 
     const { books: dedupedBase } = dedupeLiveBooks(baseBooks, preferredLanguageRef.current)
-    const nextBooks: BooksData = {
+    const rawBooks: BooksData = {
       ...cur.booksData,
       updated_at: nowIso,
       books: dedupedBase,
     }
 
-    // Gently propagate chosen roster subgenres into the Bayesian prior
-    const nextTaste = seedTasteFromRoster(cur.tasteData, picked)
+    // Gently propagate chosen roster subgenres into the Bayesian prior and
+    // seed curated <75% horizon stretch books by untracked voices
+    const seededTaste = seedTasteFromRoster(cur.tasteData, picked)
+    const horizonSeeded = ensureHorizonSeed(
+      { authorsData: nextAuthors, tasteData: seededTaste, booksData: rawBooks },
+      initialTaste,
+      initialBooks
+    ).state
+    const nextBooks = horizonSeeded.booksData
+    const nextTaste = horizonSeeded.tasteData
 
     // Sync follows BEFORE persisting so the linked disk memory file captures everything atomically
     const baseFollows: FollowState = {
@@ -2792,6 +2854,117 @@ export function BookRadarWorkspace({
   const tasteCertainty = certainty(model)
   const certaintyPct = Math.round(tasteCertainty * 100)
 
+  // Publish live rank & profile summary to the Android Compose Portal card
+  React.useEffect(() => {
+    if (!androidPortal) return
+    publishSkinSummaryToPortal({
+      skin: "perihelion",
+      profileName: activeProfile.name || "Orbital Pilot",
+      rankTitle: progression.rank.title,
+      points: progression.points,
+      pointsUnit: "TP",
+      accentHex: progression.rank.accentHex,
+      authorsCount: activeAuthorCount,
+      booksCount: booksData.books.filter((b) => b.user_signal !== "dismissed").length,
+      nextReleaseTitle: nextApproach?.title,
+    })
+  }, [
+    androidPortal,
+    activeProfile.name,
+    progression.rank.title,
+    progression.points,
+    progression.rank.accentHex,
+    activeAuthorCount,
+    booksData.books,
+    nextApproach?.title,
+  ])
+
+  // Layered Android hardware/gesture Back navigation before returning to Skin Portal
+  React.useEffect(() => {
+    return registerAndroidBackHandler(() => {
+      if (activeCelebration) {
+        setActiveCelebration(null)
+        return true
+      }
+      if (onboardingOpen && canCloseOnboarding) {
+        setOnboardingOpen(false)
+        return true
+      }
+      if (commandOpen) {
+        setCommandOpen(false)
+        return true
+      }
+      if (ratePromptId) {
+        setRatePromptId(null)
+        return true
+      }
+      if (logBookOpen) {
+        setLogBookOpen(false)
+        return true
+      }
+      if (readingLogOpen) {
+        setReadingLogOpen(false)
+        return true
+      }
+      if (rankDrawerOpen) {
+        setRankDrawerOpen(false)
+        return true
+      }
+      if (awardsOpen) {
+        setAwardsOpen(false)
+        return true
+      }
+      if (profileOpen) {
+        setProfileOpen(false)
+        return true
+      }
+      if (authorsOpen) {
+        setAuthorsOpen(false)
+        return true
+      }
+      if (tasteOpen) {
+        setTasteOpen(false)
+        return true
+      }
+      if (syncOpen) {
+        setSyncOpen(false)
+        return true
+      }
+      if (calOpen) {
+        setCalOpen(false)
+        return true
+      }
+      if (dossierOpen) {
+        setDossierOpen(false)
+        return true
+      }
+      if (activeThemeKey || frontierOnly) {
+        setActiveThemeKey(null)
+        setFrontierOnly(false)
+        return true
+      }
+      return false
+    })
+  }, [
+    activeCelebration,
+    onboardingOpen,
+    canCloseOnboarding,
+    commandOpen,
+    ratePromptId,
+    logBookOpen,
+    readingLogOpen,
+    rankDrawerOpen,
+    awardsOpen,
+    profileOpen,
+    authorsOpen,
+    tasteOpen,
+    syncOpen,
+    calOpen,
+    dossierOpen,
+    activeThemeKey,
+    frontierOnly,
+  ])
+
   return (
     <div className="relative h-dvh w-screen overflow-hidden bg-[#04060b] text-foreground">
       {/* MAIN SPATIAL STAGE: LINEAR ORBITAL TRAJECTORY (DEFAULT) OR DYNAMIC THEME GALAXY */}
@@ -3039,6 +3212,18 @@ export function BookRadarWorkspace({
               {dirty && activeProfileId === "default" ? "Sync" : "Feeds"}
             </span>
           </Button>
+
+          {androidPortal && (
+            <button
+              type="button"
+              onClick={() => openAndroidPortal()}
+              title="Return to Skin Portal (Switch between Perihelion & Emberglass)"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/12 px-2.5 font-display text-[11px] font-semibold tracking-wider text-amber-200 uppercase transition-all hover:border-amber-300 hover:bg-amber-500/22"
+            >
+              <LayersIcon className="size-3.5 text-amber-300" />
+              <span className="max-sm:sr-only">Portal</span>
+            </button>
+          )}
 
           <SaveProfilePopover
             profileName={profileNameInput}
@@ -4064,7 +4249,9 @@ export function BookRadarWorkspace({
         }}
         onCommitGitHub={handleCommitGitHub}
         onCopyUrl={(url) => {
-          navigator.clipboard?.writeText(url)
+          if (!copyViaAndroidBridge(url)) {
+            void navigator.clipboard?.writeText(url)
+          }
           toaster("Copied feed URL")
         }}
       />

@@ -249,6 +249,8 @@ describe("reading-sync Worker", () => {
       env
     )
     expect(evil.status).toBe(403)
+    expect(evil.headers.get("X-Frame-Options")).toBe("DENY")
+    expect(evil.headers.get("Strict-Transport-Security")).toContain("max-age=")
 
     const huge = await worker.fetch(
       new Request(url, {
@@ -268,5 +270,101 @@ describe("reading-sync Worker", () => {
       env
     )
     expect(huge.status).toBe(413)
+  })
+
+  it("allows unified Android WebViewAssetLoader origins and enforces 12-byte IV & JSON Content-Type", async () => {
+    const periAndroidOrigin = "https://perihelion.appassets.androidplatform.net"
+    const egAndroidOrigin = "https://emberglass.appassets.androidplatform.net"
+    const periUrl = `https://reading-sync.davidparker.workers.dev/v1/vault/perihelion/${VAULT_ID}`
+    const egUrl = `https://reading-sync.davidparker.workers.dev/v1/vault/emberglass/${VAULT_ID}`
+
+    const preflight = await worker.fetch(
+      new Request(periUrl, {
+        method: "OPTIONS",
+        headers: { Origin: periAndroidOrigin },
+      }),
+      env
+    )
+    expect(preflight.status).toBe(204)
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(periAndroidOrigin)
+
+    // Missing Content-Type: application/json -> 415
+    const badMime = await worker.fetch(
+      new Request(periUrl, {
+        method: "PUT",
+        headers: {
+          Origin: periAndroidOrigin,
+          Authorization: `Bearer ${WRITE_TOKEN}`,
+          "Content-Type": "text/plain",
+        },
+        body: JSON.stringify({
+          expected_version: 0,
+          ciphertext: "Y2lwaGVydGV4dDE=",
+          iv: VALID_IV,
+          encoding: "aes-gcm-v1",
+        }),
+      }),
+      env
+    )
+    expect(badMime.status).toBe(415)
+
+    // Non-12-byte IV -> 400 invalid_iv
+    const badIv = await worker.fetch(
+      new Request(periUrl, {
+        method: "PUT",
+        headers: {
+          Origin: periAndroidOrigin,
+          Authorization: `Bearer ${WRITE_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          expected_version: 0,
+          ciphertext: "Y2lwaGVydGV4dDE=",
+          iv: "MTIzNDU2Nzg5MDEyMzQ=", // 14 bytes instead of 12
+          encoding: "aes-gcm-v1",
+        }),
+      }),
+      env
+    )
+    expect(badIv.status).toBe(400)
+
+    // Unified Sync Key writes to both perihelion and emberglass from Android origins
+    const putPeri = await worker.fetch(
+      new Request(periUrl, {
+        method: "PUT",
+        headers: {
+          Origin: periAndroidOrigin,
+          Authorization: `Bearer ${WRITE_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          expected_version: 0,
+          ciphertext: "Y2lwaGVydGV4dDE=",
+          iv: VALID_IV,
+          encoding: "aes-gcm-gzip-v1",
+        }),
+      }),
+      env
+    )
+    expect(putPeri.status).toBe(201)
+
+    const putEg = await worker.fetch(
+      new Request(egUrl, {
+        method: "PUT",
+        headers: {
+          Origin: egAndroidOrigin,
+          Authorization: `Bearer ${WRITE_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          expected_version: 0,
+          ciphertext: "Y2lwaGVydGV4dDI=",
+          iv: VALID_IV,
+          encoding: "aes-gcm-gzip-v1",
+        }),
+      }),
+      env
+    )
+    expect(putEg.status).toBe(201)
   })
 })
