@@ -139,6 +139,7 @@ import {
   computeCatalogFingerprint,
   ensureHandlePermission,
   inspectCatalogUpdate,
+  isPrematureUnquizzedProfile,
   linkNewMemoryFile,
   loadStoredFileHandle,
   mergeCatalogUpdateSafely,
@@ -266,6 +267,7 @@ const ACTIVE_PROFILE_KEY = "perihelion_active_profile_v1"
 const HONOR_SEEN_KEY = "perihelion_honor_seen_v1"
 const INITIATED_KEY = "perihelion_initiated_v1"
 const PROFILE_WIZARD_KEY = "perihelion_profile_wizard_v1"
+const QUIZ_RECOVERY_KEY = "perihelion_quiz_recovery_v1"
 const SAVE_NUDGE_DISMISSED_KEY = "perihelion_save_nudge_dismissed_v1"
 const PREFERRED_LANGUAGE_KEY = "perihelion_preferred_language_v1"
 const DISMISSED_EXPANSION_KEY = "perihelion_dismissed_expansion_v1"
@@ -399,6 +401,7 @@ export function BookRadarWorkspace({
   const [profileNameInput, setProfileNameInput] = React.useState<string>(DEFAULT_PROFILE.name)
   const [onboardingOpen, setOnboardingOpen] = React.useState(false)
   const [onboardingSessionKey, setOnboardingSessionKey] = React.useState(0)
+  const [onboardingInitialStep, setOnboardingInitialStep] = React.useState<"profile" | "quiz" | "authors" | undefined>(undefined)
   const [isFirstLaunch, setIsFirstLaunch] = React.useState(false)
   const [canCloseOnboarding, setCanCloseOnboarding] = React.useState(true)
   const [fetchingStatus, setFetchingStatus] = React.useState<string | null>(null)
@@ -443,6 +446,8 @@ export function BookRadarWorkspace({
   const activeProfileIdRef = React.useRef<string>("default")
   const profileNameRef = React.useRef<string>(DEFAULT_PROFILE.name)
   const preferredLanguageRef = React.useRef<EditionLanguage>(DEFAULT_EDITION_LANGUAGE)
+  const onboardingCompletedRef = React.useRef<boolean>(false)
+  const awaitingFirstOnboardingRef = React.useRef<boolean>(false)
   React.useEffect(() => {
     if (follows) followsRef.current = follows
   }, [follows])
@@ -511,6 +516,11 @@ export function BookRadarWorkspace({
           )
           // Keep user's saved personal memory intact on load; surface an
           // opt-in update banner when upstream catalog data has changed.
+          latestRef.current = {
+            authorsData: seeded.state.authorsData,
+            tasteData: seeded.state.tasteData,
+            booksData: seeded.state.booksData,
+          }
           setAuthorsData(seeded.state.authorsData)
           setTasteData(seeded.state.tasteData)
           setBooksData(seeded.state.booksData)
@@ -552,6 +562,11 @@ export function BookRadarWorkspace({
       } catch {
         // Fall through to initial data
       }
+      latestRef.current = {
+        authorsData: initialAuthors,
+        tasteData: initialTaste,
+        booksData: initialBooks,
+      }
       setAuthorsData(initialAuthors)
       setTasteData(initialTaste)
       setBooksData(initialBooks)
@@ -589,6 +604,7 @@ export function BookRadarWorkspace({
         profile_name: cleanName || undefined,
         preferred_language: nextLanguage ?? preferredLanguageRef.current,
         catalog_fingerprint: upstreamCatalogFp,
+        onboarding_completed: onboardingCompletedRef.current || undefined,
         state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
         follows: followsRef.current,
         seen_honors: [...seenHonorsRef.current],
@@ -787,23 +803,43 @@ export function BookRadarWorkspace({
       const nudgeDismissed = localStorage.getItem(SAVE_NUDGE_DISMISSED_KEY) === "1"
       setSaveNudgeDismissed(nudgeDismissed)
 
-      const hasExistingData = Boolean(
-        localStorage.getItem(profileStorageKey(validActive)) ||
-          (Array.isArray(savedProfiles) && savedProfiles.length > 0)
-      )
+      const hasExistingData = Boolean(localStorage.getItem(profileStorageKey(validActive)))
+      const quizRecoveryDone = localStorage.getItem(QUIZ_RECOVERY_KEY) === "done"
       const hashSyncKey = extractSyncKeyFromHash(window.location.hash)
       if (!initiatedMode && !hasExistingData && !hashSyncKey) {
+        awaitingFirstOnboardingRef.current = true
+        onboardingCompletedRef.current = false
         profileNameRef.current = ""
         setProfileNameInput("")
         setIsFirstLaunch(true)
+        setOnboardingInitialStep("profile")
         setCanCloseOnboarding(false)
         setOnboardingSessionKey((k) => k + 1)
         setOnboardingOpen(true)
         localStorage.setItem(catalogFpKey(validActive), upstreamCatalogFp)
       } else {
-        if (!initiatedMode && !hashSyncKey) localStorage.setItem(INITIATED_KEY, "existing")
         profileNameRef.current = activeMeta.name
         setProfileNameInput(activeMeta.name)
+        const needsQuizRecovery =
+          !hashSyncKey &&
+          !quizRecoveryDone &&
+          initiatedMode !== "showcase" &&
+          isPrematureUnquizzedProfile(latestRef.current, upstreamSnapshot)
+        if (needsQuizRecovery) {
+          awaitingFirstOnboardingRef.current = true
+          onboardingCompletedRef.current = false
+          setIsFirstLaunch(true)
+          setOnboardingInitialStep(
+            activeMeta.name && activeMeta.name !== DEFAULT_PROFILE.name ? "quiz" : "profile"
+          )
+          setCanCloseOnboarding(true)
+          setOnboardingSessionKey((k) => k + 1)
+          setOnboardingOpen(true)
+        } else {
+          if (!initiatedMode && !hashSyncKey) localStorage.setItem(INITIATED_KEY, "existing")
+          awaitingFirstOnboardingRef.current = false
+          onboardingCompletedRef.current = true
+        }
       }
 
       // Restore previously linked local disk file handle if available
@@ -876,14 +912,14 @@ export function BookRadarWorkspace({
               applyEnvelopeRef.current?.(merged, { skipCloudPush: true })
             }
           })
-        } else if (initiatedMode || hasExistingData) {
+        } else if (onboardingCompletedRef.current && (initiatedMode || hasExistingData)) {
           scheduleCloudPush(1600)
         }
       }
     } catch {
       setHandleChecked(true)
     }
-  }, [buildMemoryEnvelope, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, upstreamCatalogFp])
+  }, [buildMemoryEnvelope, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, upstreamCatalogFp, upstreamSnapshot])
 
   // Flush pending encrypted cloud sync on tab hide or network reconnect
   React.useEffect(() => {
@@ -1052,14 +1088,17 @@ export function BookRadarWorkspace({
   }
 
   const handleUpdateProfilePatch = (profileId: string, patchId: string) => {
-    const next = profiles.map((p) =>
+    const next = profilesRef.current.map((p) =>
       p.id === profileId ? { ...p, patchId } : p
     )
+    profilesRef.current = next
     setProfiles(next)
-    try {
-      localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(next))
-    } catch {
-      // Ignore storage errors
+    if (!awaitingFirstOnboardingRef.current) {
+      try {
+        localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(next))
+      } catch {
+        // Ignore storage errors
+      }
     }
     toaster("Updated mission insignia")
   }
@@ -1089,23 +1128,25 @@ export function BookRadarWorkspace({
       )
       profilesRef.current = nextProfiles
       setProfiles(nextProfiles)
-      try {
-        localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(nextProfiles))
-      } catch {
-        // Ignore storage errors
+      if (!awaitingFirstOnboardingRef.current) {
+        try {
+          localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(nextProfiles))
+        } catch {
+          // Ignore storage errors
+        }
+        const handle = fileHandleRef.current
+        if (handle) {
+          const cur = latestRef.current
+          void writeEnvelopeToHandle(
+            handle,
+            buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData, nextName),
+            false
+          ).then((ok) => {
+            if (!ok) setLinkedFileNeedsReconnect(true)
+          })
+        }
+        scheduleCloudPush()
       }
-      const handle = fileHandleRef.current
-      if (handle) {
-        const cur = latestRef.current
-        void writeEnvelopeToHandle(
-          handle,
-          buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData, nextName),
-          false
-        ).then((ok) => {
-          if (!ok) setLinkedFileNeedsReconnect(true)
-        })
-      }
-      scheduleCloudPush()
     },
     [buildMemoryEnvelope, scheduleCloudPush]
   )
@@ -1189,10 +1230,20 @@ export function BookRadarWorkspace({
       setAuthorsData(seeded.authorsData)
       setTasteData(seeded.tasteData)
       setBooksData(seeded.booksData)
+      const quizRecoveryDone =
+        typeof window !== "undefined" && localStorage.getItem(QUIZ_RECOVERY_KEY) === "done"
+      const needsQuizRecovery =
+        !quizRecoveryDone &&
+        isPrematureUnquizzedProfile(seeded, upstreamSnapshot, {
+          onboardingCompleted: env.onboarding_completed === true,
+        })
       persistLocal(seeded.authorsData, seeded.tasteData, seeded.booksData, undefined, opts)
       try {
-        localStorage.setItem(INITIATED_KEY, "custom")
-        localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+        if (!needsQuizRecovery) {
+          localStorage.setItem(INITIATED_KEY, "custom")
+          localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+          localStorage.setItem(QUIZ_RECOVERY_KEY, "done")
+        }
         localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
         if (env.catalog_fingerprint) {
           localStorage.setItem(catalogFpKey(activeProfileIdRef.current), env.catalog_fingerprint)
@@ -1201,11 +1252,23 @@ export function BookRadarWorkspace({
         // Ignore storage errors
       }
       setSaveNudgeDismissed(true)
-      setIsFirstLaunch(false)
-      setCanCloseOnboarding(true)
-      setOnboardingOpen(false)
+      if (needsQuizRecovery) {
+        awaitingFirstOnboardingRef.current = true
+        onboardingCompletedRef.current = false
+        setIsFirstLaunch(true)
+        setOnboardingInitialStep(env.profile_name ? "quiz" : "profile")
+        setCanCloseOnboarding(true)
+        setOnboardingSessionKey((k) => k + 1)
+        setOnboardingOpen(true)
+      } else {
+        awaitingFirstOnboardingRef.current = false
+        onboardingCompletedRef.current = true
+        setIsFirstLaunch(false)
+        setCanCloseOnboarding(true)
+        setOnboardingOpen(false)
+      }
     },
-    [persistLocal, initialTaste, initialBooks]
+    [persistLocal, initialTaste, initialBooks, upstreamSnapshot]
   )
   React.useEffect(() => {
     applyEnvelopeRef.current = applyMemoryEnvelope
@@ -2205,7 +2268,11 @@ export function BookRadarWorkspace({
       books: cleanedBooks,
     }
     setBooksData(nextBooksData)
-    persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
+    if (!awaitingFirstOnboardingRef.current) {
+      persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
+    } else {
+      latestRef.current = { ...cur, booksData: nextBooksData }
+    }
 
     if (!changed) return
     const activeAuthors = cur.authorsData.authors.filter((a) => a.tier !== "muted")
@@ -2453,6 +2520,7 @@ export function BookRadarWorkspace({
 
   const openWelcomeWizard = () => {
     setIsFirstLaunch(true)
+    setOnboardingInitialStep("profile")
     setCanCloseOnboarding(true)
     setOnboardingSessionKey((k) => k + 1)
     setOnboardingOpen(true)
@@ -2460,6 +2528,7 @@ export function BookRadarWorkspace({
 
   const openAuthorOnboarding = () => {
     setIsFirstLaunch(false)
+    setOnboardingInitialStep("authors")
     setCanCloseOnboarding(true)
     setOnboardingSessionKey((k) => k + 1)
     setOnboardingOpen(true)
@@ -2468,7 +2537,19 @@ export function BookRadarWorkspace({
   const handleOnboardingMatchup = (pair: { a: PairSide; b: PairSide; winner: "a" | "b" }) => {
     const cur = latestRef.current
     const r = recordMatchup(cur, pair, localIsoDate())
-    if (!applySignal(r)) return
+    if (!r.entry) return
+    if (awaitingFirstOnboardingRef.current) {
+      latestRef.current = {
+        authorsData: r.state.authorsData,
+        tasteData: r.state.tasteData,
+        booksData: r.state.booksData,
+      }
+      setBooksData(r.state.booksData)
+      setAuthorsData(r.state.authorsData)
+      setTasteData(r.state.tasteData)
+    } else if (!applySignal(r)) {
+      return
+    }
     const winnerTitle = pair.winner === "a" ? pair.a.title : pair.b.title
     toaster(`Taste updated — favored "${winnerTitle}"`)
   }
@@ -2565,6 +2646,17 @@ export function BookRadarWorkspace({
       progressionHydratedRef.current = true
     }
 
+    awaitingFirstOnboardingRef.current = false
+    onboardingCompletedRef.current = true
+    try {
+      localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(profilesRef.current))
+      localStorage.setItem(INITIATED_KEY, "custom")
+      localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+      localStorage.setItem(QUIZ_RECOVERY_KEY, "done")
+    } catch {
+      // Ignore storage errors
+    }
+
     setAuthorsData(nextAuthors)
     setTasteData(nextTaste)
     setBooksData(nextBooks)
@@ -2577,12 +2669,6 @@ export function BookRadarWorkspace({
     setCalBaseline(null)
     setCalFrozenIds(null)
     setCalFrozenMatchups(null)
-    try {
-      localStorage.setItem(INITIATED_KEY, "custom")
-      localStorage.setItem(PROFILE_WIZARD_KEY, "done")
-    } catch {
-      // Ignore storage errors
-    }
     setIsFirstLaunch(false)
     setCanCloseOnboarding(true)
     toaster(`Saved ${picked.length} ${picked.length === 1 ? "author" : "authors"} — fetching live catalog…`)
@@ -2640,6 +2726,16 @@ export function BookRadarWorkspace({
       latestTaste.feedback_history.some((e) => e.action === "matchup") ||
       latestTaste.feedback_history.length > initialTaste.feedback_history.length
     const nextTaste = keepQuizTaste ? latestTaste : initialTaste
+    awaitingFirstOnboardingRef.current = false
+    onboardingCompletedRef.current = true
+    try {
+      localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(profilesRef.current))
+      localStorage.setItem(INITIATED_KEY, "showcase")
+      localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+      localStorage.setItem(QUIZ_RECOVERY_KEY, "done")
+    } catch {
+      // Ignore storage errors
+    }
     setAuthorsData(initialAuthors)
     setBooksData(initialBooks)
     setTasteData(nextTaste)
@@ -2648,12 +2744,6 @@ export function BookRadarWorkspace({
     setCalBaseline(null)
     setCalFrozenIds(null)
     setCalFrozenMatchups(null)
-    try {
-      localStorage.setItem(INITIATED_KEY, "showcase")
-      localStorage.setItem(PROFILE_WIZARD_KEY, "done")
-    } catch {
-      // Ignore storage errors
-    }
     setIsFirstLaunch(false)
     setCanCloseOnboarding(true)
     toaster(`Loaded curated ${initialBooks.books.length}-book Perihelion radar`)
@@ -3015,17 +3105,17 @@ export function BookRadarWorkspace({
       </main>
 
       {/* FLOATING TOP BRIDGE TELEMETRY HEADER */}
-      <header className="bridge-topbar pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 px-4">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="neuro-socket inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-amber-400/35 p-0.5 shadow-[0_0_20px_-4px_rgba(249,115,22,0.5)]">
+      <header className="bridge-topbar pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-2 px-2.5 sm:gap-3 sm:px-4">
+        <div className="pointer-events-auto flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <span className="neuro-socket inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border-amber-400/35 p-0.5 shadow-[0_0_20px_-4px_rgba(249,115,22,0.5)] sm:size-10">
               <SpriteAnimation
                 src={spritePath("perihelion-emblem.webp")}
                 alt="Perihelion 3D Orbital Orrery"
                 frames={8}
                 durationMs={1400}
                 mode="loop"
-                className="size-9 rounded-full"
+                className="size-7 rounded-full sm:size-9"
               />
             </span>
             <div
@@ -3079,14 +3169,14 @@ export function BookRadarWorkspace({
           )}
         </div>
 
-        <div className="bridge-cluster pointer-events-auto flex items-center gap-1">
+        <div className="bridge-cluster pointer-events-auto flex min-w-0 max-w-full items-center gap-1">
           <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2.5 text-xs text-slate-300 hover:text-cyan-200"
+            className="h-8 w-8 shrink-0 justify-center gap-1.5 px-0 text-xs text-slate-300 hover:text-cyan-200 sm:w-auto sm:px-2.5"
             onClick={() => setCommandOpen(true)}
             aria-keyshortcuts={cmdHint.ariaKeyshortcuts}
           >
-            <SearchIcon className="size-3.5" />
+            <SearchIcon className="size-3.5 shrink-0" />
             <span className="max-sm:sr-only">Scan</span>
             <kbd className="hidden rounded border border-slate-700/80 bg-slate-900/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
               {cmdHint.text}
@@ -3095,32 +3185,32 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200"
+            className="hidden h-8 shrink-0 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200 md:inline-flex"
             onClick={() => setReadingLogOpen(true)}
           >
-            <LibraryIcon className="size-3.5" />
-            <span className="max-md:sr-only">Log</span>
+            <LibraryIcon className="size-3.5 shrink-0" />
+            <span className="max-lg:sr-only">Log</span>
           </Button>
 
           <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200"
+            className="h-8 shrink-0 gap-1 px-1.5 text-xs text-slate-300 whitespace-nowrap hover:text-cyan-200 sm:gap-1.5 sm:px-2"
             onClick={() => setAuthorsOpen(true)}
           >
-            <UsersIcon className="size-3.5" />
+            <UsersIcon className="size-3.5 shrink-0" />
             <span className="max-md:sr-only">Authors</span>
-            <span className="font-mono text-[10.5px] text-slate-400">
+            <span className="font-mono text-[10.5px] text-slate-400 tabular-nums">
               {activeAuthorCount}
             </span>
           </Button>
 
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onClick={() => setRankDrawerOpen(true)}
               title={`${progression.rank.title} · ${progression.points.toLocaleString()} Telemetry Points${progression.nextRank ? ` (${progression.pointsToNextRank.toLocaleString()} TP to ${progression.nextRank.title})` : ""}`}
               aria-label={`Rank ${progression.rank.index + 1}: ${progression.rank.title}, ${progression.points} Telemetry Points`}
-              className={`relative flex h-8 cursor-pointer items-center gap-1.5 overflow-hidden rounded-md border px-2 text-xs transition-all hover:brightness-125 ${
+              className={`relative flex h-8 shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-md border px-1.5 text-xs whitespace-nowrap transition-all hover:brightness-125 sm:px-2 ${
                 progression.rank.index >= 9 ? "peri-rank-sovereign" : ""
               }`}
               style={{
@@ -3139,7 +3229,7 @@ export function BookRadarWorkspace({
                 {progression.rank.shortTitle}
               </span>
               <span
-                className="font-mono text-[10.5px] font-semibold tabular-nums"
+                className="font-mono text-[10.5px] font-semibold whitespace-nowrap tabular-nums"
                 style={{ color: progression.rank.accentHex }}
               >
                 {progression.points.toLocaleString()} TP
@@ -3170,7 +3260,7 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="ghost"
-            className="alert-bell h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-amber-200"
+            className="alert-bell h-8 w-8 shrink-0 justify-center gap-1.5 px-0 text-xs text-slate-300 hover:text-amber-200 sm:w-auto sm:px-2"
             data-unread={unreadHonorGroups.length + unreadFollows.length > 0 || undefined}
             onClick={() => {
               setAlertTab(
@@ -3179,7 +3269,7 @@ export function BookRadarWorkspace({
               setAwardsOpen(true)
             }}
           >
-            <BellIcon className="size-3.5" />
+            <BellIcon className="size-3.5 shrink-0" />
             <span className="max-md:sr-only">Alerts</span>
             {unreadHonorGroups.length + unreadFollows.length > 0 && (
               <span className="alert-bell-count">
@@ -3191,24 +3281,24 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200"
+            className="hidden h-8 shrink-0 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200 md:inline-flex"
             onClick={() => setTasteOpen(true)}
           >
-            <SlidersHorizontalIcon className="size-3.5" />
-            <span className="max-md:sr-only">Taste</span>
+            <SlidersHorizontalIcon className="size-3.5 shrink-0" />
+            <span className="max-lg:sr-only">Taste</span>
           </Button>
 
           <Button
             data-variant={dirty && activeProfileId === "default" ? "solid" : "outline"}
-            className="h-8 gap-1.5 px-2.5 text-xs"
+            className="hidden h-8 shrink-0 gap-1.5 px-2.5 text-xs sm:inline-flex"
             onClick={() =>
               dirty && activeProfileId === "default"
                 ? handleCommitGitHub()
                 : setSyncOpen(true)
             }
           >
-            <CloudUploadIcon className="size-3.5" />
-            <span className="max-sm:sr-only">
+            <CloudUploadIcon className="size-3.5 shrink-0" />
+            <span className="max-md:sr-only">
               {dirty && activeProfileId === "default" ? "Sync" : "Feeds"}
             </span>
           </Button>
@@ -3218,9 +3308,9 @@ export function BookRadarWorkspace({
               type="button"
               onClick={() => openAndroidPortal()}
               title="Return to Skin Portal (Switch between Perihelion & Emberglass)"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/12 px-2.5 font-display text-[11px] font-semibold tracking-wider text-amber-200 uppercase transition-all hover:border-amber-300 hover:bg-amber-500/22"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/12 px-0 font-display text-[11px] font-semibold tracking-wider text-amber-200 uppercase transition-all hover:border-amber-300 hover:bg-amber-500/22 sm:w-auto sm:px-2.5"
             >
-              <LayersIcon className="size-3.5 text-amber-300" />
+              <LayersIcon className="size-3.5 shrink-0 text-amber-300" />
               <span className="max-sm:sr-only">Portal</span>
             </button>
           )}
@@ -3252,9 +3342,9 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="outline"
-            className="h-8 gap-1.5 px-1.5 pr-2.5 text-xs"
+            className="h-8 w-8 shrink-0 justify-center gap-1.5 p-1 text-xs sm:w-auto sm:px-1.5 sm:pr-2.5"
             onClick={() => setProfileOpen(true)}
-            aria-label="Switch profile"
+            aria-label="Profiles and Bridge Menu"
           >
             <span className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full p-0.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -3645,31 +3735,31 @@ export function BookRadarWorkspace({
 
       {/* FLOATING BOTTOM TACTICAL COMMAND DOCK */}
       <nav aria-label="Orbital Bridge Controls" className="command-dock">
-        <div className="flex items-center rounded border border-slate-800 bg-[#060912] p-0.5">
+        <div className="flex shrink-0 items-center rounded border border-slate-800 bg-[#060912] p-0.5">
           <button
             type="button"
             onClick={() => setLens("trajectory")}
             aria-pressed={lens === "trajectory"}
-            className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 font-display text-[11px] font-semibold tracking-wider uppercase transition-all ${
+            className={`inline-flex h-7 items-center gap-1 rounded px-2 font-display text-[10.5px] font-semibold tracking-wider uppercase whitespace-nowrap transition-all sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
               lens === "trajectory"
                 ? "bg-orange-500/20 text-amber-300 shadow-[inset_0_-2px_0_#f97316]"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            <OrbitIcon className="size-3.5" />
+            <OrbitIcon className="size-3.5 shrink-0" />
             <span>Trajectory</span>
           </button>
           <button
             type="button"
             onClick={() => setLens("galaxy")}
             aria-pressed={lens === "galaxy"}
-            className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 font-display text-[11px] font-semibold tracking-wider uppercase transition-all ${
+            className={`inline-flex h-7 items-center gap-1 rounded px-2 font-display text-[10.5px] font-semibold tracking-wider uppercase whitespace-nowrap transition-all sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
               lens === "galaxy"
                 ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_-2px_0_#22d3ee]"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            <WaypointsIcon className="size-3.5" />
+            <WaypointsIcon className="size-3.5 shrink-0" />
             <span>Galaxy</span>
           </button>
         </div>
@@ -3691,17 +3781,17 @@ export function BookRadarWorkspace({
           </SegmentedControl>
         </div>
 
-        <div className="h-5 w-px bg-slate-800" />
+        <div className="hidden h-5 w-px bg-slate-800 sm:block" />
 
         <Button
           data-variant={calOpen ? "solid" : "outline"}
-          className="h-8 gap-1.5 px-2.5 text-xs"
+          className="h-8 shrink-0 gap-1 px-2 text-[11px] whitespace-nowrap sm:gap-1.5 sm:px-2.5 sm:text-xs"
           onClick={() => {
             setCalOpen((o) => !o)
             setDossierOpen(false)
           }}
         >
-          <SparklesIcon className="size-3.5" />
+          <SparklesIcon className="size-3.5 shrink-0" />
           <span>Calibrate</span>
           <span className="hidden font-mono text-[10px] opacity-80 md:inline">
             {certaintyPct}%
@@ -3710,21 +3800,21 @@ export function BookRadarWorkspace({
 
         <Button
           data-variant={manifestOpen ? "solid" : "outline"}
-          className="h-8 gap-1.5 px-2.5 text-xs"
+          className="h-8 shrink-0 gap-1 px-2 text-[11px] whitespace-nowrap sm:gap-1.5 sm:px-2.5 sm:text-xs"
           onClick={() => setManifestOpen(true)}
         >
-          <ListIcon className="size-3.5" />
+          <ListIcon className="size-3.5 shrink-0" />
           <span className="max-sm:sr-only">Manifest</span>
-          <span className="font-mono text-[10px] opacity-80">{visibleBooks.length}</span>
+          <span className="font-mono text-[10px] opacity-80 tabular-nums">{visibleBooks.length}</span>
         </Button>
 
         <Button
           data-variant="outline"
-          className="h-8 gap-1 px-2.5 text-xs"
+          className="h-8 w-8 shrink-0 justify-center gap-1 px-0 text-xs sm:w-auto sm:px-2.5"
           onClick={() => setLogBookOpen(true)}
           title="Log a book you read or want to track"
         >
-          <BookPlusIcon className="size-3.5" />
+          <BookPlusIcon className="size-3.5 shrink-0" />
           <span className="hidden md:inline">Log</span>
         </Button>
       </nav>
@@ -4062,6 +4152,7 @@ export function BookRadarWorkspace({
         key={onboardingSessionKey}
         open={onboardingOpen}
         isFirstLaunch={isFirstLaunch}
+        initialStep={onboardingInitialStep}
         canClose={canCloseOnboarding}
         knownTagKeys={Object.keys(tasteData.tag_weights ?? {})}
         taste={tasteData}
@@ -4086,10 +4177,22 @@ export function BookRadarWorkspace({
         onOpenChange={(nextOpen) => {
           setOnboardingOpen(nextOpen)
           if (!nextOpen) {
+            const wasAwaiting = awaitingFirstOnboardingRef.current
+            awaitingFirstOnboardingRef.current = false
+            onboardingCompletedRef.current = true
             try {
+              localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(profilesRef.current))
               localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+              localStorage.setItem(QUIZ_RECOVERY_KEY, "done")
+              if (!localStorage.getItem(INITIATED_KEY)) {
+                localStorage.setItem(INITIATED_KEY, "existing")
+              }
             } catch {
               // Ignore storage errors
+            }
+            if (wasAwaiting) {
+              const cur = latestRef.current
+              persistLocal(cur.authorsData, cur.tasteData, cur.booksData)
             }
           }
         }}
@@ -4143,6 +4246,9 @@ export function BookRadarWorkspace({
         onUnlinkMemoryFile={handleUnlinkMemoryFile}
         onMergeUpstreamCatalog={handleMergeUpstreamCatalog}
         onOpenWelcomeWizard={openWelcomeWizard}
+        onOpenReadingLog={() => setReadingLogOpen(true)}
+        onOpenTasteDrawer={() => setTasteOpen(true)}
+        onOpenSyncDrawer={() => setSyncOpen(true)}
       />
 
       <LogBookDrawer

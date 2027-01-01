@@ -466,6 +466,10 @@ export function mergeMemoryEnvelopes(
     profile_name: local.profile_name || remote.profile_name,
     preferred_language: local.preferred_language ?? remote.preferred_language,
     catalog_fingerprint: local.catalog_fingerprint ?? remote.catalog_fingerprint,
+    onboarding_completed:
+      local.onboarding_completed === true || remote.onboarding_completed === true
+        ? true
+        : local.onboarding_completed ?? remote.onboarding_completed,
     state: mergedState,
     follows: mergeFollowStates(local.follows, remote.follows),
     seen_honors: mergedSeenHonors,

@@ -13,8 +13,8 @@ import { SpriteAnimation } from "./sprite-animation"
 
 const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
-const CARD_W = 210
-const CARD_H = 82
+const CARD_W = 246
+const CARD_H = 90
 const GAP_X = 16
 const GAP_Y = 12
 const EMPTY_COL_W = 72
@@ -236,7 +236,9 @@ export function OrbitalTrajectory({
         id: 0 as const,
         top: HEADER_H,
         height: h0,
-        label: "PERIHELION · P(4★+) ≥ 90%",
+        name: "PERIHELION",
+        sub: "P(4★+) ≥ 90%",
+        shortSub: "≥ 90%",
         accent: "#fb923c",
         railStroke: "rgba(249, 115, 22, 0.28)",
       },
@@ -244,7 +246,9 @@ export function OrbitalTrajectory({
         id: 1 as const,
         top: HEADER_H + h0,
         height: h1,
-        label: `HIGH SIGNAL · P(4★+) ${horizonCut}–89%`,
+        name: "HIGH SIGNAL",
+        sub: `P(4★+) ${horizonCut}–89%`,
+        shortSub: `${horizonCut}–89%`,
         accent: "#22d3ee",
         railStroke: "rgba(34, 211, 238, 0.22)",
       },
@@ -252,7 +256,9 @@ export function OrbitalTrajectory({
         id: 2 as const,
         top: HEADER_H + h0 + h1,
         height: h2,
-        label: `DEEP RADAR · < ${horizonCut}% HORIZON`,
+        name: "DEEP RADAR",
+        sub: `< ${horizonCut}% HORIZON`,
+        shortSub: `< ${horizonCut}%`,
         accent: "#e879f9",
         railStroke: "rgba(217, 70, 239, 0.32)",
       },
@@ -284,7 +290,7 @@ export function OrbitalTrajectory({
 
     const cols: ColLayout[] = []
     const cards: PlacedCard[] = []
-    let cursorX = 124 // leave breathing room for left altitude legend
+    let cursorX = stageSize.w < 640 ? 96 : 124 // leave breathing room for left altitude legend
     let nowX = cursorX
 
     for (const spec of specs) {
@@ -547,24 +553,26 @@ export function OrbitalTrajectory({
       {/* Sticky Left Altitude Lane Labels */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[118px] bg-gradient-to-r from-[#04060d] via-[#04060d]/80 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[92px] bg-gradient-to-r from-[#04060d] via-[#04060d]/82 to-transparent sm:w-[118px]"
       >
         {bands.map((bn) => (
           <div
             key={bn.id}
-            style={{ top: bn.top + 10, height: bn.height - 16 }}
-            className="absolute left-3 flex flex-col justify-between"
+            style={{ top: bn.top + 8, height: bn.height - 16 }}
+            className="absolute left-2 flex flex-col justify-between sm:left-3"
           >
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-start gap-1.5">
               <span
-                className="size-1.5 rounded-full"
+                className="mt-1 size-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: bn.accent, boxShadow: `0 0 8px ${bn.accent}` }}
               />
               <span
-                className="font-mono text-[8.5px] font-semibold tracking-[0.14em] uppercase"
+                className="flex flex-col font-mono text-[8.5px] leading-[1.3] font-semibold tracking-[0.11em] uppercase whitespace-nowrap"
                 style={{ color: bn.accent }}
               >
-                {bn.label}
+                <span>{bn.name}</span>
+                <span className="text-[8px] opacity-80 sm:hidden">{bn.shortSub}</span>
+                <span className="hidden text-[8px] opacity-80 sm:inline">{bn.sub}</span>
               </span>
             </div>
           </div>
@@ -786,7 +794,7 @@ export function OrbitalTrajectory({
                   className="beacon-card"
                 >
                   {/* Cover Thumbnail OR Live Animated 3D Holographic Codex */}
-                  <span className="neuro-socket relative h-[64px] w-[44px] shrink-0 overflow-hidden rounded-[3px]">
+                  <span className="neuro-socket relative h-[70px] w-[48px] shrink-0 overflow-hidden rounded-[3px]">
                     {coverSrc ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -824,7 +832,7 @@ export function OrbitalTrajectory({
                   </span>
 
                   {/* Title + Author + Compact Telemetry Row */}
-                  <span className="flex min-w-0 flex-1 flex-col justify-between self-stretch overflow-hidden py-0.5">
+                  <span className="flex min-h-0 min-w-0 flex-1 flex-col justify-between self-stretch overflow-hidden py-0.5">
                     <span className="min-w-0">
                       <span className="font-display line-clamp-2 text-[11.5px] leading-[1.2] font-semibold tracking-wide text-slate-100">
                         {c.book.title}
@@ -834,9 +842,9 @@ export function OrbitalTrajectory({
                       </span>
                     </span>
 
-                    <span className="flex items-center justify-between gap-1 font-mono text-[9.5px]">
+                    <span className="flex shrink-0 items-center justify-between gap-1.5 font-mono text-[9.5px] whitespace-nowrap">
                       <span
-                        className={
+                        className={`shrink-0 whitespace-nowrap ${
                           c.book.days_until_release !== null &&
                           c.book.days_until_release >= 0 &&
                           c.book.days_until_release <= 95
@@ -844,12 +852,12 @@ export function OrbitalTrajectory({
                             : c.isPast
                               ? "text-slate-500"
                               : "text-cyan-300/85"
-                        }
+                        }`}
                       >
                         {terseCountdown(c.book.days_until_release, c.book.release_date)}
                       </span>
 
-                      <span className="flex items-center gap-1">
+                      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
                         {isNewVoice && !isRead && !isReading && (
                           <span className="rounded border border-fuchsia-400/45 bg-fuchsia-500/15 px-1 py-px text-[8px] font-semibold tracking-wider text-fuchsia-200 uppercase">
                             NEW
@@ -858,10 +866,10 @@ export function OrbitalTrajectory({
                         {isRead && <span className="text-[8.5px] text-emerald-400">READ</span>}
                         {isReading && <span className="text-[8.5px] text-cyan-300">NOW</span>}
                         {isBoosted && !isRead && !isReading && (
-                          <StarIcon className="size-2.5 fill-amber-400 text-amber-400" />
+                          <StarIcon className="size-2.5 shrink-0 fill-amber-400 text-amber-400" />
                         )}
-                        <span className="rounded bg-black/75 px-1 py-0.5 text-[9.5px] font-semibold text-slate-100">
-                          {formatPrediction(c.book.prediction)}
+                        <span className="rounded bg-black/75 px-1 py-0.5 text-[9px] font-semibold text-slate-100 whitespace-nowrap tabular-nums">
+                          {formatPrediction(c.book.prediction).replace(" ± ", "±")}
                         </span>
                         <span className="neuro-socket inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full">
                           {c.theme.emblemSrc ? (

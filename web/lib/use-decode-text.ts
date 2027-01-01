@@ -3,9 +3,8 @@
 import * as React from "react"
 import { usePrefersReducedMotion } from "./use-reduced-motion"
 
-// Multi-script cyberpunk cipher pool: Katakana, Cyrillic, Greek, Hangul & terminal blocks
-const GLYPHS =
-  "アイウエオカキクケコサシスセソЖДФЯБГЛПЧШЮΩΨΔΛΣΦΘΞ가나다라마바사자차▓▒░╱╲◈"
+// Fixed-width Latin/Greek/technical cipher pool (avoids wide CJK reflow jitter on mobile)
+const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789ΩΨΔΛΣΦΘΞ#/+*"
 
 export function useDecodeTextState(
   text: string,

@@ -288,7 +288,7 @@ export function SaveProfilePopover({
                 ? `Encrypted Cloud Sync active (v${cloudSyncVersion}) — click to view Sync Key or link another device`
                 : "Automatic encrypted Cloud Sync & profile backup"
         }
-        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 font-mono text-[10.5px] transition-all ${
+        className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2 font-mono text-[10.5px] whitespace-nowrap transition-all sm:px-2.5 ${
           isSynced
             ? "border-emerald-500/55 bg-emerald-950/65 text-emerald-200 hover:border-emerald-400"
             : isSyncing
@@ -300,23 +300,26 @@ export function SaveProfilePopover({
       >
         {isSyncing ? (
           <>
-            <Loader2Icon className="size-3 animate-spin text-cyan-300" />
+            <Loader2Icon className="size-3 shrink-0 animate-spin text-cyan-300" />
             <span>Syncing…</span>
           </>
         ) : isSynced ? (
           <>
-            <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-            <span>Cloud Synced</span>
+            <span className="size-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+            <span className="sm:hidden">Synced</span>
+            <span className="hidden sm:inline">Cloud Synced</span>
           </>
         ) : isOffline ? (
           <>
-            <CloudOffIcon className="size-3.5 text-amber-300" />
-            <span>Sync Offline</span>
+            <CloudOffIcon className="size-3.5 shrink-0 text-amber-300" />
+            <span className="sm:hidden">Offline</span>
+            <span className="hidden sm:inline">Sync Offline</span>
           </>
         ) : (
           <>
-            <CloudIcon className="size-3.5 text-cyan-300" />
-            <span>Cloud Sync</span>
+            <CloudIcon className="size-3.5 shrink-0 text-cyan-300" />
+            <span className="sm:hidden">Sync</span>
+            <span className="hidden sm:inline">Cloud Sync</span>
           </>
         )}
       </button>
@@ -325,7 +328,7 @@ export function SaveProfilePopover({
         <div
           role="dialog"
           aria-label="Profile and Encrypted Cloud Sync"
-          className="absolute top-full right-0 z-60 mt-2.5 w-[min(92vw,23rem)] rounded-xl border border-cyan-400/35 bg-[#080d1a]/98 p-4 text-slate-100 shadow-2xl backdrop-blur-md"
+          className="fixed top-[66px] right-2.5 left-2.5 z-60 mx-auto max-h-[calc(100dvh-84px)] w-auto max-w-[23rem] overflow-y-auto rounded-xl border border-cyan-400/35 bg-[#080d1a]/98 p-4 text-slate-100 shadow-2xl backdrop-blur-md sm:absolute sm:top-full sm:right-0 sm:left-auto sm:mx-0 sm:mt-2.5 sm:max-h-[82dvh] sm:w-[23rem]"
         >
           <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
             <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-cyan-300 uppercase">
@@ -743,19 +746,20 @@ export function SaveProfilePopover({
           </div>
 
           {/* Footer Links */}
-          <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-2.5">
-            {androidPortal ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false)
-                  openAndroidPortal()
-                }}
-                className="cursor-pointer font-mono text-[9.5px] font-semibold text-cyan-300 hover:underline"
-              >
-                ← Skin Portal
-              </button>
-            ) : (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+            <div className="flex items-center gap-3">
+              {androidPortal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    openAndroidPortal()
+                  }}
+                  className="cursor-pointer font-mono text-[9.5px] font-semibold text-cyan-300 hover:underline"
+                >
+                  ← Portal
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -764,9 +768,9 @@ export function SaveProfilePopover({
                 }}
                 className="cursor-pointer font-mono text-[9.5px] text-amber-300 hover:underline"
               >
-                Open Setup Wizard
+                {androidPortal ? "Taste Quiz & Setup" : "Open Setup Wizard"}
               </button>
-            )}
+            </div>
             <button
               type="button"
               onClick={() => {

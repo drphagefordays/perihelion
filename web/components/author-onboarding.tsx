@@ -118,6 +118,7 @@ interface SelectedAuthorEntry {
 export interface AuthorOnboardingProps {
   open: boolean
   isFirstLaunch?: boolean
+  initialStep?: OnboardingStep
   canClose?: boolean
   knownTagKeys?: string[]
   taste?: TasteData
@@ -166,6 +167,7 @@ function seedSelectedFromExisting(existing: Author[] | undefined, isFirstLaunch:
 export function AuthorOnboarding({
   open,
   isFirstLaunch = false,
+  initialStep,
   canClose,
   knownTagKeys = [],
   taste,
@@ -191,7 +193,9 @@ export function AuthorOnboarding({
   onComplete,
   onLoadShowcase,
 }: AuthorOnboardingProps) {
-  const [step, setStep] = React.useState<OnboardingStep>(isFirstLaunch ? "profile" : "authors")
+  const [step, setStep] = React.useState<OnboardingStep>(
+    initialStep ?? (isFirstLaunch ? "profile" : "authors")
+  )
   const [copiedCloud, setCopiedCloud] = React.useState<"key" | "link" | null>(null)
   const [restoreKeyInput, setRestoreKeyInput] = React.useState("")
   const [restoringCloud, setRestoringCloud] = React.useState(false)
@@ -536,12 +540,12 @@ export function AuthorOnboarding({
       role="dialog"
       aria-modal="true"
       aria-labelledby="perihelion-onboarding-title"
-      className="fixed inset-0 z-70 grid place-items-center bg-[#02040a]/88 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-70 flex items-center justify-center bg-[#02040a]/88 p-2.5 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && allowClose) onOpenChange(false)
       }}
     >
-      <div className="relative flex max-h-[92dvh] w-[min(95vw,54rem)] flex-col overflow-hidden rounded-xl border border-cyan-400/30 bg-gradient-to-b from-[#0b1222] via-[#070b15] to-[#04060d] text-slate-100 shadow-[0_0_60px_-12px_rgba(34,211,238,0.28)]">
+      <div className="relative flex max-h-[92dvh] w-full max-w-[54rem] flex-col overflow-hidden rounded-xl border border-cyan-400/30 bg-gradient-to-b from-[#0b1222] via-[#070b15] to-[#04060d] text-slate-100 shadow-[0_0_60px_-12px_rgba(34,211,238,0.28)]">
         {/* Subtle holographic corner telemetry brackets */}
         <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 size-4 rounded-tl-xl border-t-2 border-l-2 border-cyan-400/70" />
         <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 size-4 rounded-tr-xl border-t-2 border-r-2 border-amber-400/70" />
@@ -563,7 +567,7 @@ export function AuthorOnboarding({
 
         {/* Top Stepper Bar (First-Boot Guided Flow) */}
         {isFirstLaunch && (
-          <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-800/90 bg-[#060a14]/90 px-6 py-3">
+          <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-800/90 bg-[#060a14]/90 px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {stepOrder.map((s, idx) => {
                 const active = activeStep === s.id
@@ -619,7 +623,7 @@ export function AuthorOnboarding({
             ============================================================ */}
         {activeStep === "profile" && (
           <>
-            <div className="relative z-10 border-b border-slate-800/85 px-6 pt-6 pb-4">
+            <div className="relative z-10 border-b border-slate-800/85 px-4 pt-5 pb-4 sm:px-6 sm:pt-6">
               <p className="font-mono text-[10px] tracking-[0.22em] text-cyan-400 uppercase">
                 Welcome to PERIHELION · Step 1 of 3
               </p>
@@ -635,7 +639,7 @@ export function AuthorOnboarding({
               </p>
             </div>
 
-            <div className="relative z-10 flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+            <div className="relative z-10 flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
               {/* Profile Name + Mission Patch */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                 <div className="space-y-1.5">
@@ -914,7 +918,7 @@ export function AuthorOnboarding({
               </div>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/85 px-6 py-4">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/85 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => setStep("quiz")}
@@ -940,7 +944,7 @@ export function AuthorOnboarding({
             ============================================================ */}
         {activeStep === "quiz" && (
           <>
-            <div className="relative z-10 border-b border-slate-800/85 px-6 pt-6 pb-4">
+            <div className="relative z-10 border-b border-slate-800/85 px-4 pt-5 pb-4 sm:px-6 sm:pt-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-mono text-[10px] tracking-[0.22em] text-cyan-400 uppercase">
                   Step 2 of 3 · Quick Taste Quiz ({Math.min(quizIndex + 1, ARCHETYPES.length)} of {ARCHETYPES.length})
@@ -979,7 +983,7 @@ export function AuthorOnboarding({
               </p>
             </div>
 
-            <div className="relative z-10 flex flex-1 flex-col justify-center gap-4 overflow-y-auto px-6 py-5">
+            <div className="relative z-10 flex flex-1 flex-col justify-start gap-4 overflow-y-auto px-4 py-4 sm:justify-center sm:px-6 sm:py-5">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {(["a", "b"] as const).map((sideKey) => {
                   const side = currentDuel[sideKey]
@@ -1063,7 +1067,7 @@ export function AuthorOnboarding({
               </div>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/85 px-6 py-4">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/85 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => setStep("profile")}
@@ -1090,7 +1094,7 @@ export function AuthorOnboarding({
             ============================================================ */}
         {activeStep === "authors" && (
           <>
-            <div className="relative z-10 flex items-start justify-between gap-4 border-b border-slate-800/85 px-6 pt-5 pb-4">
+            <div className="relative z-10 flex items-start justify-between gap-4 border-b border-slate-800/85 px-4 pt-5 pb-4 sm:px-6">
               <div>
                 <p className="font-mono text-[10px] tracking-[0.22em] text-cyan-400 uppercase">
                   {isFirstLaunch ? "Step 3 of 3 · Build Your Radar" : "PERIHELION · Refine Author Roster"}
@@ -1119,7 +1123,7 @@ export function AuthorOnboarding({
               )}
             </div>
 
-            <div className="relative z-10 flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
+            <div className="relative z-10 flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 sm:px-6">
               {/* Soft Goal Minimum Progress Bar (No Hard Cap) */}
               <div className="shrink-0 space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
@@ -1167,8 +1171,8 @@ export function AuthorOnboarding({
                       }}
                       onKeyDown={handleSearchKeyDown}
                       aria-label="Search Open Library for any author"
-                      placeholder="Search any author on Earth (e.g. Iain M. Banks, Octavia Butler, Dennis E. Taylor)..."
-                      className="h-10 w-full rounded-lg border border-cyan-500/35 bg-[#050811] pr-16 pl-9 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-400/80"
+                      placeholder="Search any author (Open Library)..."
+                      className="h-10 w-full rounded-lg border border-cyan-500/35 bg-[#050811] pr-10 pl-9 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-400/80"
                     />
                     <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1.5">
                       {isSearching && <Loader2Icon className="size-3.5 animate-spin text-cyan-400" />}
@@ -1508,7 +1512,7 @@ export function AuthorOnboarding({
               )}
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/85 px-6 py-4">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/85 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex flex-wrap items-center gap-2.5">
                 {isFirstLaunch && (
                   <button

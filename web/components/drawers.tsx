@@ -30,6 +30,7 @@ import {
   ChevronDownIcon,
   CloudIcon,
   CloudOffIcon,
+  CloudUploadIcon,
   CompassIcon,
   CopyIcon,
   DownloadIcon,
@@ -38,6 +39,7 @@ import {
   GlobeIcon,
   HardDriveIcon,
   KeyRoundIcon,
+  LibraryIcon,
   Link2Icon,
   Link2OffIcon,
   Loader2Icon,
@@ -45,6 +47,7 @@ import {
   OrbitIcon,
   PlusIcon,
   RefreshCwIcon,
+  SlidersHorizontalIcon,
   SparklesIcon,
   StarIcon,
   Trash2Icon,
@@ -1497,6 +1500,9 @@ interface ProfileDrawerProps {
   onUnlinkMemoryFile?: () => void
   onMergeUpstreamCatalog?: () => void
   onOpenWelcomeWizard?: () => void
+  onOpenReadingLog?: () => void
+  onOpenTasteDrawer?: () => void
+  onOpenSyncDrawer?: () => void
 }
 
 export function ProfileDrawer({
@@ -1530,6 +1536,9 @@ export function ProfileDrawer({
   onUnlinkMemoryFile,
   onMergeUpstreamCatalog,
   onOpenWelcomeWizard,
+  onOpenReadingLog,
+  onOpenTasteDrawer,
+  onOpenSyncDrawer,
 }: ProfileDrawerProps) {
   const [name, setName] = React.useState("")
   const [mode, setMode] = React.useState<"starter" | "blank">("starter")
@@ -1595,6 +1604,72 @@ export function ProfileDrawer({
         </div>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
+          {(onOpenReadingLog || onOpenTasteDrawer || onOpenWelcomeWizard || onOpenSyncDrawer) && (
+            <div className="space-y-2 md:hidden">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                Bridge Shortcuts
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {onOpenReadingLog && (
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-9 justify-start gap-2 px-2.5 text-xs"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onOpenReadingLog()
+                    }}
+                  >
+                    <LibraryIcon className="size-3.5 text-cyan-400" />
+                    <span>Reading Log</span>
+                  </Button>
+                )}
+                {onOpenTasteDrawer && (
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-9 justify-start gap-2 px-2.5 text-xs"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onOpenTasteDrawer()
+                    }}
+                  >
+                    <SlidersHorizontalIcon className="size-3.5 text-fuchsia-400" />
+                    <span>Taste Engine</span>
+                  </Button>
+                )}
+                {onOpenWelcomeWizard && (
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-9 justify-start gap-2 px-2.5 text-xs"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onOpenWelcomeWizard()
+                    }}
+                  >
+                    <SparklesIcon className="size-3.5 text-amber-400" />
+                    <span>Taste Quiz</span>
+                  </Button>
+                )}
+                {onOpenSyncDrawer && (
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-9 justify-start gap-2 px-2.5 text-xs"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onOpenSyncDrawer()
+                    }}
+                  >
+                    <CloudUploadIcon className="size-3.5 text-indigo-400" />
+                    <span>Feeds &amp; GitHub</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <div className="font-mono text-[10px] uppercase text-neutral-500">
               Active &amp; Saved Profiles

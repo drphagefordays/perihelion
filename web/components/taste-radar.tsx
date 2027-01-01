@@ -101,8 +101,8 @@ export function TasteRadar({ taste, compact = false, axes: axesProp, ghost }: Ta
   return (
     <div className="flex flex-col items-center">
       <svg
-        viewBox={`0 0 ${size} ${size}`}
-        className="w-full max-w-[260px] overflow-visible"
+        viewBox={`-34 -14 ${size + 68} ${size + 28}`}
+        className="w-full max-w-[280px]"
         role="group"
         aria-label="Sci-fi taste radar chart"
       >

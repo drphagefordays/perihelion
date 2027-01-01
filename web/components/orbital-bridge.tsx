@@ -86,9 +86,9 @@ export function OrbitalBridge({
   }, [])
 
   const baseScale = React.useMemo(() => {
-    const usableH = Math.max(380, viewport.h - 90)
-    const usableW = Math.max(360, viewport.w - 48)
-    return Math.min(1.04, Math.max(0.46, Math.min(usableW / 980, usableH / 980)))
+    const usableH = Math.max(320, viewport.h - 96)
+    const usableW = Math.max(280, viewport.w - 32)
+    return Math.min(1.04, Math.max(0.32, Math.min(usableW / 1120, usableH / 1060)))
   }, [viewport])
 
   const effectiveZoom = baseScale * zoom
@@ -505,12 +505,12 @@ export function OrbitalBridge({
                     {s.count}
                   </span>
                 </span>
-                <span className="flex flex-col items-center leading-tight whitespace-nowrap">
-                  <span className="font-mono text-[8px] tracking-[0.16em] text-slate-400">
+                <span className="flex max-w-[112px] flex-col items-center text-center leading-tight whitespace-normal">
+                  <span className="font-mono text-[8px] tracking-[0.14em] text-slate-400 whitespace-nowrap">
                     {s.code} · {s.weight.toFixed(1)}×
                   </span>
                   <span
-                    className="font-display text-[10.5px] font-semibold tracking-wider uppercase"
+                    className="font-display text-[10px] leading-[1.15] font-semibold tracking-wider uppercase"
                     style={{ color: selected ? s.hex : "#dde5f2" }}
                   >
                     {s.label}

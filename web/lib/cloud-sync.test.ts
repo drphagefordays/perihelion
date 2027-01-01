@@ -6,11 +6,16 @@ import {
   encryptEnvelope,
   extractSyncKeyFromHash,
   generateSyncKey,
+  mergeMemoryEnvelopes,
   normalizeSyncKey,
   pullCloudProfile,
   pushCloudProfile,
 } from "./cloud-sync"
-import type { MemoryFileEnvelope } from "./local-memory"
+import {
+  type MemoryFileEnvelope,
+  isPrematureUnquizzedProfile,
+  parseMemoryEnvelope,
+} from "./local-memory"
 
 function makeEnvelope(overrides: Partial<MemoryFileEnvelope> = {}): MemoryFileEnvelope {
   return {
@@ -280,5 +285,111 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
       expect(pullRes.version).toBe(3)
       expect(pullRes.envelope.state.authorsData.authors.map((a) => a.id)).toContain("becky-chambers")
     }
+  })
+
+  it("detects premature un-quizzed default vaults and preserves onboarding_completed across parse/merge", () => {
+    const template = makeEnvelope()
+    const base = makeEnvelope({
+      state: {
+        ...template.state,
+        booksData: {
+          ...template.state.booksData,
+          books: [
+            {
+              id: "book-1",
+              title: "Children of Time",
+              author: "Adrian Tchaikovsky",
+              author_id: "adrian-tchaikovsky",
+              release_date: "2027-03-01",
+              tags: ["space-opera"],
+            },
+          ],
+        },
+        tasteData: {
+          ...template.state.tasteData,
+          feedback_history: [
+            { date: "2026-12-07", action: "init", target: "taste-profile", note: "init" },
+          ],
+        },
+      },
+    })
+    const initial = base.state
+
+    // Untouched default profile without onboarding_completed -> flagged for Taste Quiz recovery
+    expect(isPrematureUnquizzedProfile(base.state, initial)).toBe(true)
+
+    // Explicitly completed onboarding -> never re-prompts
+    expect(isPrematureUnquizzedProfile(base.state, initial, { onboardingCompleted: true })).toBe(false)
+
+    // Any Taste Quiz matchup -> never re-prompts
+    expect(
+      isPrematureUnquizzedProfile(
+        {
+          ...base.state,
+          tasteData: {
+            ...base.state.tasteData,
+            feedback_history: [
+              ...base.state.tasteData.feedback_history,
+              { date: "2027-01-01", action: "matchup", target: "a-vs-b", note: "quiz" },
+            ],
+          },
+        },
+        initial
+      )
+    ).toBe(false)
+
+    // Any rated/saved/read book -> never re-prompts
+    expect(
+      isPrematureUnquizzedProfile(
+        {
+          ...base.state,
+          booksData: {
+            ...base.state.booksData,
+            books: [
+              {
+                id: "b1",
+                title: "Test",
+                author: "Adrian Tchaikovsky",
+                author_id: "adrian-tchaikovsky",
+                release_date: "2027-03-01",
+                tags: ["space-opera"],
+                rating: 4.5,
+              },
+            ],
+          },
+        },
+        initial
+      )
+    ).toBe(false)
+
+    // Custom author roster -> never re-prompts
+    expect(
+      isPrematureUnquizzedProfile(
+        {
+          ...base.state,
+          authorsData: {
+            ...base.state.authorsData,
+            authors: [
+              {
+                id: "becky-chambers",
+                name: "Becky Chambers",
+                tier: "core",
+                affinity: 1,
+                tags: ["cozy-humanist-sf"],
+              },
+            ],
+          },
+        },
+        initial
+      )
+    ).toBe(false)
+
+    // parseMemoryEnvelope & mergeMemoryEnvelopes preserve onboarding_completed
+    const completed = makeEnvelope({ onboarding_completed: true })
+    const parsed = parseMemoryEnvelope(JSON.stringify(completed), "perihelion")
+    expect(parsed?.onboarding_completed).toBe(true)
+
+    const merged = mergeMemoryEnvelopes(base, completed)
+    expect(merged.onboarding_completed).toBe(true)
   })
 })

@@ -130,7 +130,7 @@ export function BookDossier({
       }
     >
       {/* Hero: the book floats over a launch pad in its subgenre's aurora. */}
-      <header className="dossier-hero relative px-6 pt-6 pb-5">
+      <header className="dossier-hero relative px-4 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
         <div aria-hidden="true" className="dossier-aurora" />
         <div aria-hidden="true" className="dossier-stars" />
 
@@ -272,7 +272,7 @@ export function BookDossier({
         </div>
       </header>
 
-      <div className="relative flex flex-col gap-5 px-6 pb-6">
+      <div className="relative flex flex-col gap-5 px-4 pb-6 sm:px-6">
         {book.synopsis && (
           <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
             {book.synopsis}
@@ -345,9 +345,9 @@ export function BookDossier({
           className="dossier-console flex flex-wrap items-center justify-between gap-3"
           data-status={book.reading_status ?? "want"}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex max-w-full min-w-0 items-center gap-2 overflow-x-auto">
             {/* Reading: a satellite orbits the icon. Read: a docking shockwave. */}
-            <span className="reading-beacon">
+            <span className="reading-beacon shrink-0">
               <BookCheckIcon className="size-4 text-neutral-500" />
               <span key={book.reading_status ?? "want"} aria-hidden="true" className="reading-beacon-fx" />
             </span>
@@ -359,7 +359,7 @@ export function BookDossier({
               }}
             >
               <SegmentedControlIndicator />
-              <SegmentedControlItem value="want">Want to Read</SegmentedControlItem>
+              <SegmentedControlItem value="want">Want</SegmentedControlItem>
               <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
               <SegmentedControlItem value="read">Read</SegmentedControlItem>
               <SegmentedControlItem value="dnf" title="Did not finish: a weak negative signal for its subgenres">

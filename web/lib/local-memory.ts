@@ -30,11 +30,53 @@ export interface MemoryFileEnvelope {
   profile_name?: string
   preferred_language?: EditionLanguage
   catalog_fingerprint?: string
+  onboarding_completed?: boolean
   state: ProfileSnapshot
   follows?: FollowState
   seen_honors?: string[]
   progression?: ProgressionRecord
   marginalia?: Record<string, string>
+}
+
+/**
+ * Detects an un-quizzed default showcase profile that was prematurely saved or
+ * cloud-synced (e.g. from typing a callsign in Step 1 before ever reaching the
+ * Taste Quiz or Author Roster). Returns false as soon as the reader has
+ * explicitly completed onboarding, answered any Taste Quiz / feedback item,
+ * rated/logged/boosted/noted a book, or customized their author roster.
+ */
+export function isPrematureUnquizzedProfile(
+  state: ProfileSnapshot,
+  initial: ProfileSnapshot,
+  opts?: { onboardingCompleted?: boolean }
+): boolean {
+  if (opts?.onboardingCompleted === true) return false
+
+  const feedback = state.tasteData.feedback_history ?? []
+  if (feedback.some((entry) => entry.action !== "init")) return false
+
+  const books = state.booksData.books ?? []
+  for (const b of books) {
+    if (
+      b.is_cataloged ||
+      (b.rating ?? 0) > 0 ||
+      Boolean(b.reading_status) ||
+      Boolean(b.user_signal) ||
+      Boolean(b.user_note && b.user_note.trim().length > 0)
+    ) {
+      return false
+    }
+  }
+
+  const curAuthors = state.authorsData.authors ?? []
+  const initAuthors = initial.authorsData.authors ?? []
+  if (curAuthors.length !== initAuthors.length) return false
+  const initAuthorIds = new Set(initAuthors.map((a) => a.id))
+  for (const a of curAuthors) {
+    if (!initAuthorIds.has(a.id)) return false
+  }
+
+  return true
 }
 
 export interface CatalogUpdateDiff {
@@ -374,6 +416,8 @@ export function parseMemoryEnvelope(
           : undefined,
       catalog_fingerprint:
         typeof raw.catalog_fingerprint === "string" ? raw.catalog_fingerprint : undefined,
+      onboarding_completed:
+        typeof raw.onboarding_completed === "boolean" ? raw.onboarding_completed : undefined,
       state: { authorsData, booksData, tasteData },
       follows: raw.follows && typeof raw.follows === "object" ? (raw.follows as FollowState) : undefined,
       seen_honors: Array.isArray(raw.seen_honors)
