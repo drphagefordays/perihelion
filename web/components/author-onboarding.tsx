@@ -11,6 +11,7 @@ import {
   CompassIcon,
   CopyIcon,
   DownloadIcon,
+  FingerprintIcon,
   FolderOpenIcon,
   GlobeIcon,
   HardDriveIcon,
@@ -45,6 +46,7 @@ import {
   searchAuthorsLive,
 } from "@/lib/live-catalog"
 import { buildMagicSyncLink, isValidSyncKey } from "@/lib/cloud-sync"
+import { isWebAuthnPasskeySupported, signInWithPasskey } from "@/lib/passkey-auth"
 
 export interface StarterAuthor {
   name: string
@@ -194,6 +196,12 @@ export function AuthorOnboarding({
   const [restoreKeyInput, setRestoreKeyInput] = React.useState("")
   const [restoringCloud, setRestoringCloud] = React.useState(false)
   const [restoreKeyError, setRestoreKeyError] = React.useState<string | null>(null)
+  const passkeySupported = React.useSyncExternalStore(
+    () => () => {},
+    isWebAuthnPasskeySupported,
+    () => false
+  )
+  const [passkeySigningIn, setPasskeySigningIn] = React.useState(false)
   const [quizIndex, setQuizIndex] = React.useState(0)
   const [quizPicks, setQuizPicks] = React.useState<Record<string, "a" | "b">>({})
   const [selected, setSelected] = React.useState<Map<string, SelectedAuthorEntry>>(() =>
@@ -823,6 +831,44 @@ export function AuthorOnboarding({
                     >
                       {restoringCloud ? "Restoring…" : "Restore Profile"}
                     </button>
+                    {passkeySupported && (
+                      <button
+                        type="button"
+                        disabled={passkeySigningIn || restoringCloud}
+                        onClick={async () => {
+                          setPasskeySigningIn(true)
+                          setRestoreKeyError(null)
+                          try {
+                            const res = await signInWithPasskey()
+                            const ok = await onLinkCloudKey(res.syncKey)
+                            if (ok) {
+                              onOpenChange(false)
+                            } else {
+                              setRestoreKeyError("Verified passkey, but could not load profile.")
+                            }
+                          } catch (err) {
+                            const msg = err instanceof Error ? err.message : "Passkey sign-in failed."
+                            if (!/abort|cancel|NotAllowedError/i.test(msg)) {
+                              setRestoreKeyError(
+                                msg === "PASSPHRASE_REQUIRED"
+                                  ? "This passkey uses a Vault Passphrase — unlock it from the Cloud Sync menu."
+                                  : msg
+                              )
+                            }
+                          } finally {
+                            setPasskeySigningIn(false)
+                          }
+                        }}
+                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-emerald-400/60 bg-emerald-500/20 px-3 font-mono text-[10px] font-semibold text-emerald-100 uppercase hover:bg-emerald-500/30 disabled:opacity-50"
+                      >
+                        {passkeySigningIn ? (
+                          <Loader2Icon className="size-3.5 animate-spin" />
+                        ) : (
+                          <FingerprintIcon className="size-3.5 text-emerald-300" />
+                        )}
+                        <span>Passkey</span>
+                      </button>
+                    )}
                   </form>
                 )}
                 {restoreKeyError && <p className="mt-1.5 text-[11px] text-rose-300">{restoreKeyError}</p>}

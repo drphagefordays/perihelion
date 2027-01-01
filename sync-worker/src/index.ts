@@ -1,31 +1,56 @@
 /**
- * Reading Sync — Zero-knowledge E2E encrypted profile sync Worker + D1.
+ * Reading Sync — Zero-knowledge E2E encrypted profile sync + WebAuthn Passkey Worker + D1.
  *
- * Shared backend for Perihelion (perihelion.davidparker.se) and
- * Emberglass (emberglass.davidparker.se).
+ * Shared backend for Perihelion (perihelion.davidparker.se),
+ * Emberglass (emberglass.davidparker.se), and the unified Android app
+ * (`se.davidparker.readingportal`).
  *
- * Security model:
- * - The browser holds a random Sync Key and never sends it to this Worker.
- * - Client derives three domain-separated SHA-256 outputs from the Sync Key:
- *     1. vaultId     (64-char hex)  — opaque lookup key in D1
- *     2. writeToken  (64-char hex)  — Bearer credential; Worker stores SHA-256(writeToken)
- *     3. encKey      (AES-256-GCM)  — stays strictly in the browser
- * - Every read, write, and delete authenticates with `writeToken` compared in
- *   constant time against the stored `auth_hash`.
- * - Writes use optimistic concurrency (`expected_version`) so multiple devices
- *   can resolve conflicts by decrypting, merging, and retrying without losing edits.
+ * Security & Cryptography model:
+ * - Client holds a 120-bit Sync Key and never transmits it in plaintext.
+ * - Vault ciphertexts use per-write salted RFC 5869 HKDF-SHA256 + AES-256-GCM with
+ *   context-bound AAD (`aes-gcm-hkdf-gzip-v2` / `aes-gcm-hkdf-v2`), retaining
+ *   seamless backwards compatibility with `v1` vaults.
+ * - Passkey login uses WebAuthn Level 3 discoverable credentials + client-side
+ *   WebAuthn `prf` -> HKDF-SHA256 -> AES-256-GCM key wrapping (or 600k-iteration
+ *   PBKDF2-HMAC-SHA256 fallback) so Cloudflare D1 only ever stores opaque wrapped
+ *   ciphertext alongside the verified COSE public key.
  */
+import {
+  buildAllowedWebAuthnOrigins,
+  bytesToBase64Url,
+  isValidRpId,
+  verifyPasskeyAuthentication,
+  verifyPasskeyRegistration,
+} from "./webauthn"
 
 const VALID_APPS = new Set(["perihelion", "emberglass"] as const)
 type SyncApp = "perihelion" | "emberglass"
 
-const VALID_ENCODINGS = new Set(["aes-gcm-v1", "aes-gcm-gzip-v1"] as const)
-type VaultEncoding = "aes-gcm-v1" | "aes-gcm-gzip-v1"
+const VALID_ENCODINGS = new Set([
+  "aes-gcm-v1",
+  "aes-gcm-gzip-v1",
+  "aes-gcm-hkdf-v2",
+  "aes-gcm-hkdf-gzip-v2",
+] as const)
+type VaultEncoding =
+  | "aes-gcm-v1"
+  | "aes-gcm-gzip-v1"
+  | "aes-gcm-hkdf-v2"
+  | "aes-gcm-hkdf-gzip-v2"
+
+const VALID_PASSKEY_KDFS = new Set([
+  "webauthn-prf-hkdf-v1",
+  "pbkdf2-sha256-600k",
+] as const)
+type PasskeyKdf = "webauthn-prf-hkdf-v1" | "pbkdf2-sha256-600k"
 
 const HEX_64_RE = /^[0-9a-f]{64}$/
+const HEX_32_RE = /^[0-9a-f]{32}$/
 const BASE64_RE = /^[A-Za-z0-9+/=_-]+$/
-const MAX_CIPHERTEXT_CHARS = 524_288 // 512 KB base64 (~1.5+ MB raw JSON after gzip)
+const MAX_CIPHERTEXT_CHARS = 524_288
 const MAX_BODY_BYTES = 560_000
+const MAX_PASSKEY_BODY_BYTES = 32_768
+const CHALLENGE_TTL_MS = 120_000 // 120 seconds
 
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://perihelion.davidparker.se",
@@ -33,20 +58,6 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "https://perihelion.appassets.androidplatform.net",
   "https://emberglass.appassets.androidplatform.net",
 ]
-
-function decodedBase64Length(b64: string): number | null {
-  if (!b64 || !BASE64_RE.test(b64)) return null
-  const normalized = b64.replace(/-/g, "+").replace(/_/g, "/")
-  const padMod = normalized.length % 4
-  if (padMod === 1) return null
-  const padded = padMod === 0 ? normalized : normalized + "=".repeat(4 - padMod)
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(padded)) return null
-  try {
-    return atob(padded).length
-  } catch {
-    return null
-  }
-}
 
 interface VaultRow {
   vault_id: string
@@ -61,6 +72,31 @@ interface VaultRow {
   updated_at: string
 }
 
+interface PasskeyChallengeRow {
+  challenge_id: string
+  challenge: string
+  purpose: "register" | "authenticate"
+  rp_id: string
+  expires_at: number
+}
+
+interface PasskeyCredentialRow {
+  credential_id: string
+  vault_id: string
+  vault_auth_hash: string
+  rp_id: string
+  public_key_jwk: string
+  cose_alg: number
+  sign_count: number
+  kdf: PasskeyKdf
+  wrapped_sync_key: string
+  wrap_iv: string
+  wrap_salt: string
+  label: string
+  created_at: string
+  last_used_at: string
+}
+
 interface PutVaultBody {
   expected_version: number
   ciphertext: string
@@ -70,6 +106,20 @@ interface PutVaultBody {
 
 interface SubtleWithTimingSafeEqual extends SubtleCrypto {
   timingSafeEqual?: (a: ArrayBufferView | ArrayBuffer, b: ArrayBufferView | ArrayBuffer) => boolean
+}
+
+function decodedBase64Length(b64: string): number | null {
+  if (!b64 || !BASE64_RE.test(b64)) return null
+  const normalized = b64.replace(/-/g, "+").replace(/_/g, "/")
+  const padMod = normalized.length % 4
+  if (padMod === 1) return null
+  const padded = padMod === 0 ? normalized : normalized + "=".repeat(4 - padMod)
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(padded)) return null
+  try {
+    return atob(padded).length
+  } catch {
+    return null
+  }
 }
 
 function parseAllowedOrigins(raw: string | undefined): Set<string> {
@@ -116,7 +166,7 @@ function buildHeaders(origin: string | null, allowed: Set<string>, allowAnyOrigi
     headers.set("Access-Control-Allow-Origin", "*")
   } else if (origin && originAllowed) {
     headers.set("Access-Control-Allow-Origin", origin)
-    headers.set("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS")
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type")
     headers.set("Access-Control-Max-Age", "86400")
   }
@@ -175,6 +225,11 @@ function extractWriteToken(request: Request): string | null {
   if (!auth) return null
   const match = /^Bearer\s+([0-9a-f]{64})$/i.exec(auth.trim())
   return match ? match[1].toLowerCase() : null
+}
+
+function requireJsonContentType(request: Request): boolean {
+  const ct = request.headers.get("Content-Type") ?? ""
+  return ct.toLowerCase().startsWith("application/json")
 }
 
 async function readBoundedUtf8(
@@ -246,13 +301,21 @@ function validatePutBody(raw: unknown): { ok: true; body: PutVaultBody } | { ok:
     return { ok: false, error: "invalid_iv" }
   }
   const ciphertext = obj.ciphertext
+  const decodedCtLen = typeof ciphertext === "string" ? decodedBase64Length(ciphertext) : null
   if (
     typeof ciphertext !== "string" ||
     ciphertext.length === 0 ||
     ciphertext.length > MAX_CIPHERTEXT_CHARS ||
-    decodedBase64Length(ciphertext) === null
+    decodedCtLen === null
   ) {
     return { ok: false, error: "invalid_ciphertext" }
+  }
+  // v2 HKDF-salted envelopes carry 16B salt + >=17B AES-GCM ciphertext+tag
+  if (
+    (encoding === "aes-gcm-hkdf-v2" || encoding === "aes-gcm-hkdf-gzip-v2") &&
+    decodedCtLen < 33
+  ) {
+    return { ok: false, error: "invalid_v2_ciphertext_length" }
   }
   return {
     ok: true,
@@ -280,6 +343,420 @@ function serializeVault(row: VaultRow) {
 function logEvent(fields: Record<string, unknown>): void {
   console.log(JSON.stringify({ service: "reading-sync", ...fields }))
 }
+
+// ---------------------------------------------------------------- Passkey Handlers
+
+async function handlePasskeyChallenge(
+  request: Request,
+  env: Env,
+  origin: string | null,
+  allowedOrigins: Set<string>
+): Promise<Response> {
+  if (!requireJsonContentType(request)) {
+    return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
+  }
+  const rawBody = await readBoundedUtf8(request, 2048)
+  if (!rawBody.ok) {
+    return jsonResponse({ error: rawBody.error }, rawBody.status, origin, allowedOrigins)
+  }
+  let parsed: Record<string, unknown>
+  try {
+    parsed = JSON.parse(rawBody.text) as Record<string, unknown>
+  } catch {
+    return jsonResponse({ error: "malformed_json" }, 400, origin, allowedOrigins)
+  }
+
+  const purpose = parsed.purpose
+  if (purpose !== "register" && purpose !== "authenticate") {
+    return jsonResponse({ error: "invalid_purpose" }, 400, origin, allowedOrigins)
+  }
+  const rpId = typeof parsed.rp_id === "string" ? parsed.rp_id.trim().toLowerCase() : ""
+  if (!isValidRpId(rpId, origin)) {
+    return jsonResponse({ error: "invalid_rp_id" }, 400, origin, allowedOrigins)
+  }
+
+  const idBytes = new Uint8Array(16)
+  const challengeBytes = new Uint8Array(32)
+  crypto.getRandomValues(idBytes)
+  crypto.getRandomValues(challengeBytes)
+  const challengeId = bytesToHex(idBytes)
+  const challenge = bytesToBase64Url(challengeBytes)
+  const nowMs = Date.now()
+  const expiresAt = nowMs + CHALLENGE_TTL_MS
+
+  // Prune expired challenges opportunistically and store new single-use challenge
+  await env.SYNC_DB.prepare("DELETE FROM passkey_challenges WHERE expires_at < ?")
+    .bind(nowMs)
+    .run()
+    .catch(() => undefined)
+
+  await env.SYNC_DB.prepare(
+    "INSERT INTO passkey_challenges (challenge_id, challenge, purpose, rp_id, expires_at) VALUES (?, ?, ?, ?, ?)"
+  )
+    .bind(challengeId, challenge, purpose, rpId, expiresAt)
+    .run()
+
+  return jsonResponse(
+    { ok: true, challenge_id: challengeId, challenge, rp_id: rpId, expires_at: expiresAt },
+    200,
+    origin,
+    allowedOrigins
+  )
+}
+
+async function consumeChallenge(
+  env: Env,
+  challengeId: string,
+  expectedPurpose: "register" | "authenticate"
+): Promise<PasskeyChallengeRow | null> {
+  if (!HEX_32_RE.test(challengeId)) return null
+  const row = await env.SYNC_DB.prepare(
+    "SELECT challenge_id, challenge, purpose, rp_id, expires_at FROM passkey_challenges WHERE challenge_id = ?"
+  )
+    .bind(challengeId)
+    .first<PasskeyChallengeRow>()
+
+  // Always delete immediately so challenges are strictly single-use
+  await env.SYNC_DB.prepare("DELETE FROM passkey_challenges WHERE challenge_id = ?")
+    .bind(challengeId)
+    .run()
+
+  if (!row) return null
+  if (row.purpose !== expectedPurpose) return null
+  if (row.expires_at < Date.now()) return null
+  return row
+}
+
+async function handlePasskeyRegister(
+  request: Request,
+  env: Env,
+  origin: string | null,
+  allowedOrigins: Set<string>,
+  startedAt: number
+): Promise<Response> {
+  if (!requireJsonContentType(request)) {
+    return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
+  }
+  const writeToken = extractWriteToken(request)
+  if (!writeToken) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin, allowedOrigins)
+  }
+
+  const rawBody = await readBoundedUtf8(request, MAX_PASSKEY_BODY_BYTES)
+  if (!rawBody.ok) {
+    return jsonResponse({ error: rawBody.error }, rawBody.status, origin, allowedOrigins)
+  }
+  let obj: Record<string, unknown>
+  try {
+    obj = JSON.parse(rawBody.text) as Record<string, unknown>
+  } catch {
+    return jsonResponse({ error: "malformed_json" }, 400, origin, allowedOrigins)
+  }
+
+  const challengeId = typeof obj.challenge_id === "string" ? obj.challenge_id : ""
+  const vaultId = typeof obj.vault_id === "string" ? obj.vault_id.toLowerCase() : ""
+  const attestationObject = typeof obj.attestation_object === "string" ? obj.attestation_object : ""
+  const clientDataJson = typeof obj.client_data_json === "string" ? obj.client_data_json : ""
+  const kdf = typeof obj.kdf === "string" ? obj.kdf : ""
+  const wrappedSyncKey = typeof obj.wrapped_sync_key === "string" ? obj.wrapped_sync_key : ""
+  const wrapIv = typeof obj.wrap_iv === "string" ? obj.wrap_iv : ""
+  const wrapSalt = typeof obj.wrap_salt === "string" ? obj.wrap_salt : ""
+  const rawLabel = typeof obj.label === "string" ? obj.label.trim() : "Passkey"
+  const safeLabel = rawLabel.replace(/[^\w\s.·()-]/g, "").slice(0, 64) || "Passkey"
+
+  if (!HEX_64_RE.test(vaultId)) {
+    return jsonResponse({ error: "invalid_vault_id" }, 400, origin, allowedOrigins)
+  }
+  if (!VALID_PASSKEY_KDFS.has(kdf as PasskeyKdf)) {
+    return jsonResponse({ error: "invalid_kdf" }, 400, origin, allowedOrigins)
+  }
+  const wrappedLen = decodedBase64Length(wrappedSyncKey)
+  if (
+    decodedBase64Length(wrapIv) !== 12 ||
+    decodedBase64Length(wrapSalt) !== 16 ||
+    wrappedLen === null ||
+    wrappedLen < 36 ||
+    wrappedLen > 160
+  ) {
+    return jsonResponse({ error: "invalid_wrapped_key_envelope" }, 400, origin, allowedOrigins)
+  }
+
+  const challengeRow = await consumeChallenge(env, challengeId, "register")
+  if (!challengeRow) {
+    return jsonResponse({ error: "invalid_or_expired_challenge" }, 400, origin, allowedOrigins)
+  }
+
+  // Verify caller owns the vault if any vault or passkey already exists for this vault_id
+  const presentedHashBytes = await sha256Bytes(writeToken)
+  const presentedHashHex = bytesToHex(presentedHashBytes)
+
+  const existingVault = await env.SYNC_DB.prepare(
+    "SELECT auth_hash FROM vaults WHERE vault_id = ? LIMIT 1"
+  )
+    .bind(vaultId)
+    .first<{ auth_hash: string }>()
+
+  if (existingVault) {
+    const storedBytes = hexToBytes(existingVault.auth_hash)
+    if (!storedBytes || !constantTimeEqual32(presentedHashBytes, storedBytes)) {
+      return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+    }
+  } else {
+    const existingPasskey = await env.SYNC_DB.prepare(
+      "SELECT vault_auth_hash FROM passkey_credentials WHERE vault_id = ? LIMIT 1"
+    )
+      .bind(vaultId)
+      .first<{ vault_auth_hash: string }>()
+    if (existingPasskey) {
+      const storedBytes = hexToBytes(existingPasskey.vault_auth_hash)
+      if (!storedBytes || !constantTimeEqual32(presentedHashBytes, storedBytes)) {
+        return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+      }
+    }
+  }
+
+  const webAuthnOrigins = buildAllowedWebAuthnOrigins(
+    allowedOrigins,
+    (env as unknown as { ANDROID_APK_CERT_SHA256?: string }).ANDROID_APK_CERT_SHA256
+  )
+
+  const verified = await verifyPasskeyRegistration({
+    attestationObjectB64Url: attestationObject,
+    clientDataJsonB64Url: clientDataJson,
+    expectedChallengeB64Url: challengeRow.challenge,
+    expectedRpId: challengeRow.rp_id,
+    allowedOrigins: webAuthnOrigins,
+  })
+
+  if (!verified.ok) {
+    logEvent({ event: "passkey_register_rejected", error: verified.error, status: 400 })
+    return jsonResponse({ error: verified.error }, 400, origin, allowedOrigins)
+  }
+
+  const now = new Date().toISOString()
+  await env.SYNC_DB.prepare(
+    `INSERT OR REPLACE INTO passkey_credentials (
+      credential_id, vault_id, vault_auth_hash, rp_id, public_key_jwk, cose_alg,
+      sign_count, kdf, wrapped_sync_key, wrap_iv, wrap_salt, label, created_at, last_used_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      verified.data.credentialId,
+      vaultId,
+      presentedHashHex,
+      challengeRow.rp_id,
+      verified.data.publicKeyJwk,
+      verified.data.coseAlg,
+      verified.data.signCount,
+      kdf,
+      wrappedSyncKey,
+      wrapIv,
+      wrapSalt,
+      safeLabel,
+      now,
+      now
+    )
+    .run()
+
+  logEvent({
+    event: "passkey_registered",
+    rp_id: challengeRow.rp_id,
+    alg: verified.data.coseAlg,
+    kdf,
+    status: 201,
+    duration_ms: Date.now() - startedAt,
+  })
+
+  return jsonResponse(
+    {
+      ok: true,
+      credential_id: verified.data.credentialId,
+      rp_id: challengeRow.rp_id,
+      kdf,
+      label: safeLabel,
+      created_at: now,
+    },
+    201,
+    origin,
+    allowedOrigins
+  )
+}
+
+async function handlePasskeyAuthenticate(
+  request: Request,
+  env: Env,
+  origin: string | null,
+  allowedOrigins: Set<string>,
+  startedAt: number
+): Promise<Response> {
+  if (!requireJsonContentType(request)) {
+    return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
+  }
+  const rawBody = await readBoundedUtf8(request, MAX_PASSKEY_BODY_BYTES)
+  if (!rawBody.ok) {
+    return jsonResponse({ error: rawBody.error }, rawBody.status, origin, allowedOrigins)
+  }
+  let obj: Record<string, unknown>
+  try {
+    obj = JSON.parse(rawBody.text) as Record<string, unknown>
+  } catch {
+    return jsonResponse({ error: "malformed_json" }, 400, origin, allowedOrigins)
+  }
+
+  const challengeId = typeof obj.challenge_id === "string" ? obj.challenge_id : ""
+  const credentialId = typeof obj.credential_id === "string" ? obj.credential_id : ""
+  const authenticatorData = typeof obj.authenticator_data === "string" ? obj.authenticator_data : ""
+  const clientDataJson = typeof obj.client_data_json === "string" ? obj.client_data_json : ""
+  const signature = typeof obj.signature === "string" ? obj.signature : ""
+
+  if (!credentialId || credentialId.length > 1400 || !BASE64_RE.test(credentialId)) {
+    return jsonResponse({ error: "invalid_credential_id" }, 400, origin, allowedOrigins)
+  }
+
+  const challengeRow = await consumeChallenge(env, challengeId, "authenticate")
+  if (!challengeRow) {
+    return jsonResponse({ error: "invalid_or_expired_challenge" }, 400, origin, allowedOrigins)
+  }
+
+  const stored = await env.SYNC_DB.prepare(
+    `SELECT credential_id, vault_id, vault_auth_hash, rp_id, public_key_jwk, cose_alg,
+            sign_count, kdf, wrapped_sync_key, wrap_iv, wrap_salt, label, created_at, last_used_at
+       FROM passkey_credentials
+      WHERE credential_id = ?`
+  )
+    .bind(credentialId)
+    .first<PasskeyCredentialRow>()
+
+  if (!stored || stored.rp_id !== challengeRow.rp_id) {
+    logEvent({ event: "passkey_auth_unknown_credential", status: 404 })
+    return jsonResponse({ error: "passkey_not_registered" }, 404, origin, allowedOrigins)
+  }
+
+  const webAuthnOrigins = buildAllowedWebAuthnOrigins(
+    allowedOrigins,
+    (env as unknown as { ANDROID_APK_CERT_SHA256?: string }).ANDROID_APK_CERT_SHA256
+  )
+
+  const verified = await verifyPasskeyAuthentication({
+    authenticatorDataB64Url: authenticatorData,
+    clientDataJsonB64Url: clientDataJson,
+    signatureB64Url: signature,
+    expectedChallengeB64Url: challengeRow.challenge,
+    expectedRpId: stored.rp_id,
+    allowedOrigins: webAuthnOrigins,
+    storedPublicKeyJwk: stored.public_key_jwk,
+    storedCoseAlg: stored.cose_alg,
+    storedSignCount: stored.sign_count,
+  })
+
+  if (!verified.ok) {
+    logEvent({ event: "passkey_auth_rejected", error: verified.error, status: 403 })
+    return jsonResponse({ error: verified.error }, 403, origin, allowedOrigins)
+  }
+
+  const now = new Date().toISOString()
+  await env.SYNC_DB.prepare(
+    "UPDATE passkey_credentials SET sign_count = ?, last_used_at = ? WHERE credential_id = ?"
+  )
+    .bind(verified.nextSignCount, now, stored.credential_id)
+    .run()
+
+  logEvent({
+    event: "passkey_authenticated",
+    rp_id: stored.rp_id,
+    kdf: stored.kdf,
+    status: 200,
+    duration_ms: Date.now() - startedAt,
+  })
+
+  return jsonResponse(
+    {
+      ok: true,
+      credential_id: stored.credential_id,
+      rp_id: stored.rp_id,
+      kdf: stored.kdf,
+      wrapped_sync_key: stored.wrapped_sync_key,
+      wrap_iv: stored.wrap_iv,
+      wrap_salt: stored.wrap_salt,
+      label: stored.label,
+    },
+    200,
+    origin,
+    allowedOrigins
+  )
+}
+
+async function handlePasskeyListOrDelete(
+  request: Request,
+  env: Env,
+  vaultId: string,
+  credentialId: string | null,
+  origin: string | null,
+  allowedOrigins: Set<string>
+): Promise<Response> {
+  const writeToken = extractWriteToken(request)
+  if (!writeToken) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin, allowedOrigins)
+  }
+  const presentedHashBytes = await sha256Bytes(writeToken)
+
+  const rowsRes = await env.SYNC_DB.prepare(
+    `SELECT credential_id, vault_auth_hash, rp_id, kdf, label, created_at, last_used_at
+       FROM passkey_credentials
+      WHERE vault_id = ?
+      ORDER BY created_at DESC`
+  )
+    .bind(vaultId)
+    .all<{
+      credential_id: string
+      vault_auth_hash: string
+      rp_id: string
+      kdf: PasskeyKdf
+      label: string
+      created_at: string
+      last_used_at: string
+    }>()
+
+  const rows = rowsRes.results ?? []
+  if (rows.length > 0) {
+    const storedHashBytes = hexToBytes(rows[0].vault_auth_hash)
+    if (!storedHashBytes || !constantTimeEqual32(presentedHashBytes, storedHashBytes)) {
+      return jsonResponse({ error: "forbidden" }, 403, origin, allowedOrigins)
+    }
+  }
+
+  if (request.method === "GET" && credentialId === null) {
+    return jsonResponse(
+      {
+        ok: true,
+        passkeys: rows.map((r) => ({
+          credential_id: r.credential_id,
+          rp_id: r.rp_id,
+          kdf: r.kdf,
+          label: r.label,
+          created_at: r.created_at,
+          last_used_at: r.last_used_at,
+        })),
+      },
+      200,
+      origin,
+      allowedOrigins
+    )
+  }
+
+  if (request.method === "DELETE" && credentialId) {
+    await env.SYNC_DB.prepare(
+      "DELETE FROM passkey_credentials WHERE vault_id = ? AND credential_id = ?"
+    )
+      .bind(vaultId, credentialId)
+      .run()
+    return jsonResponse({ ok: true, deleted: true }, 200, origin, allowedOrigins)
+  }
+
+  return jsonResponse({ error: "method_not_allowed" }, 405, origin, allowedOrigins)
+}
+
+// ---------------------------------------------------------------- Vault CRUD Handler
 
 async function handleVaultRequest(
   request: Request,
@@ -329,8 +806,7 @@ async function handleVaultRequest(
   }
 
   if (request.method === "PUT") {
-    const contentType = request.headers.get("Content-Type") ?? ""
-    if (!contentType.toLowerCase().startsWith("application/json")) {
+    if (!requireJsonContentType(request)) {
       logEvent({ event: "vault_put_bad_content_type", app, status: 415 })
       return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
     }
@@ -386,6 +862,7 @@ async function handleVaultRequest(
           app,
           status: 201,
           version: 1,
+          encoding,
           bytes: byteLength,
           duration_ms: Date.now() - startedAt,
         })
@@ -396,7 +873,6 @@ async function handleVaultRequest(
           allowedOrigins
         )
       } catch {
-        // Handle concurrent first-write race: re-read winner and return 409 if authorized
         const raced = await env.SYNC_DB.prepare(
           "SELECT vault_id, app, auth_hash, version, ciphertext, iv, encoding, byte_length, created_at, updated_at FROM vaults WHERE vault_id = ? AND app = ?"
         )
@@ -475,6 +951,7 @@ async function handleVaultRequest(
       app,
       status: 200,
       version: nextVersion,
+      encoding,
       bytes: byteLength,
       duration_ms: Date.now() - startedAt,
     })
@@ -538,7 +1015,8 @@ export default {
             ok: true,
             service: "reading-sync",
             apps: ["perihelion", "emberglass"],
-            encryption: "client-side-aes-256-gcm",
+            encryption: "client-side-hkdf-aes-256-gcm-v2",
+            passkeys: "webauthn-prf-zero-knowledge-v1",
           },
           200,
           origin,
@@ -547,10 +1025,28 @@ export default {
         )
       }
 
-      // Reject disallowed browser origins explicitly on API routes
       if (origin && !isAllowedOrigin(origin, allowedOrigins)) {
         logEvent({ event: "cors_blocked", method: request.method, status: 403 })
         return jsonResponse({ error: "origin_not_allowed" }, 403, origin, allowedOrigins)
+      }
+
+      // WebAuthn Zero-Knowledge Passkey Routes
+      if (url.pathname === "/v1/passkey/challenge" && request.method === "POST") {
+        return await handlePasskeyChallenge(request, env, origin, allowedOrigins)
+      }
+      if (url.pathname === "/v1/passkey/register" && request.method === "POST") {
+        return await handlePasskeyRegister(request, env, origin, allowedOrigins, startedAt)
+      }
+      if (url.pathname === "/v1/passkey/authenticate" && request.method === "POST") {
+        return await handlePasskeyAuthenticate(request, env, origin, allowedOrigins, startedAt)
+      }
+      const pkListMatch = /^\/v1\/passkey\/list\/([0-9a-f]{64})$/.exec(url.pathname)
+      if (pkListMatch && request.method === "GET") {
+        return await handlePasskeyListOrDelete(request, env, pkListMatch[1], null, origin, allowedOrigins)
+      }
+      const pkDelMatch = /^\/v1\/passkey\/credential\/([0-9a-f]{64})\/([A-Za-z0-9_-]{16,1400})$/.exec(url.pathname)
+      if (pkDelMatch && request.method === "DELETE") {
+        return await handlePasskeyListOrDelete(request, env, pkDelMatch[1], pkDelMatch[2], origin, allowedOrigins)
       }
 
       const match = /^\/v1\/vault\/([a-z]+)\/([0-9a-f]{64})$/.exec(url.pathname)

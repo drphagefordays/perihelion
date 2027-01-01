@@ -97,7 +97,7 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
     expect(normalizeSyncKey(link)).toBe(key)
   })
 
-  it("encrypts and decrypts profiles with AES-256-GCM and rejects wrong keys", async () => {
+  it("encrypts and decrypts profiles with v2 HKDF AES-256-GCM + AAD, rejects wrong keys & cross-app tampering, and reads legacy v1 vaults", async () => {
     const key = generateSyncKey()
     const otherKey = generateSyncKey()
     const env = makeEnvelope()
@@ -108,6 +108,7 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
     expect(creds.vaultId).not.toBe(creds.writeToken)
 
     const encrypted = await encryptEnvelope(key, env)
+    expect(encrypted.encoding).toMatch(/^aes-gcm-hkdf-(gzip-)?v2$/)
     expect(encrypted.ciphertext).not.toContain("Children of Time")
     expect(encrypted.iv.length).toBeGreaterThanOrEqual(16)
 
@@ -120,7 +121,32 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
     // Dense embeddings are stripped before cloud upload to keep vaults compact
     expect(decrypted.state.booksData.books[0].embedding).toBeUndefined()
 
+    // Wrong key MUST fail
     await expect(decryptEnvelope(otherKey, encrypted, "perihelion")).rejects.toThrow(/decrypt/i)
+
+    // Cross-app AAD transplant (perihelion ciphertext decrypted as emberglass) MUST fail AEAD
+    await expect(decryptEnvelope(key, encrypted, "emberglass")).rejects.toThrow(/decrypt/i)
+
+    // Encoding downgrade tampering MUST fail AEAD AAD
+    const swappedEncoding =
+      encrypted.encoding === "aes-gcm-hkdf-gzip-v2" ? "aes-gcm-hkdf-v2" : "aes-gcm-hkdf-gzip-v2"
+    await expect(
+      decryptEnvelope(key, { ...encrypted, encoding: swappedEncoding }, "perihelion")
+    ).rejects.toThrow(/decrypt/i)
+
+    // Legacy v1 vault backwards compatibility
+    const ivV1 = crypto.getRandomValues(new Uint8Array(12))
+    const rawPlain = new TextEncoder().encode(JSON.stringify(env))
+    const ctV1 = new Uint8Array(
+      await crypto.subtle.encrypt({ name: "AES-GCM", iv: ivV1 }, creds.encKey, rawPlain)
+    )
+    const toB64 = (b: Uint8Array) => btoa(String.fromCharCode(...b))
+    const legacyDecrypted = await decryptEnvelope(
+      key,
+      { ciphertext: toB64(ctV1), iv: toB64(ivV1), encoding: "aes-gcm-v1" },
+      "perihelion"
+    )
+    expect(legacyDecrypted.profile_name).toBe("David")
   })
 
   it("resolves 409 version conflicts by decrypting, merging both devices, and retrying", async () => {
@@ -187,7 +213,7 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
         expected_version: number
         ciphertext: string
         iv: string
-        encoding: "aes-gcm-v1" | "aes-gcm-gzip-v1"
+        encoding: "aes-gcm-v1" | "aes-gcm-gzip-v1" | "aes-gcm-hkdf-v2" | "aes-gcm-hkdf-gzip-v2"
       }
       if (body.expected_version !== remoteVersion) {
         return new Response(
