@@ -28,6 +28,7 @@ import {
   type ScanDropRow,
   type ScanSteeringRow,
   buildAnonymizedAggregate,
+  pruneStaleMultiUserResources,
   runWeeklyScanPass,
   safeParseJson,
   sanitizeSteeringPayload,
@@ -35,7 +36,13 @@ import {
 
 interface WorkerEnv extends Env {
   SCAN_STEERING_SECRET?: string
+  MAX_TOTAL_VAULTS?: string
 }
+
+const DEFAULT_MAX_TOTAL_VAULTS = 500
+const RATE_LIMIT_WINDOW_MS = 60_000
+const CHALLENGE_RATE_LIMIT = 30
+const VAULT_CREATE_RATE_LIMIT = 20
 
 const VALID_APPS = new Set(["perihelion", "emberglass"] as const)
 type SyncApp = "perihelion" | "emberglass"
@@ -358,16 +365,76 @@ function logEvent(fields: Record<string, unknown>): void {
   console.log(JSON.stringify({ service: "reading-sync", ...fields }))
 }
 
+/**
+ * Privacy-preserving sliding-window rate limiter using SHA-256 hashed bucket keys
+ * (never stores raw client IP addresses in D1).
+ */
+async function checkHashedIpRateLimit(
+  db: D1Database,
+  scope: string,
+  request: Request,
+  maxRequests: number,
+  windowMs = RATE_LIMIT_WINDOW_MS
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const rawIp =
+    request.headers.get("CF-Connecting-IP") ||
+    request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+    "anon"
+  const bucketHash = bytesToHex(await sha256Bytes(`reading-sync:rl:v1:${scope}:${rawIp}`)).slice(0, 32)
+  const nowMs = Date.now()
+  const resetAt = nowMs + windowMs
+
+  try {
+    const existing = await db
+      .prepare("SELECT count, reset_at FROM rate_limits WHERE bucket_key = ?")
+      .bind(bucketHash)
+      .first<{ count: number; reset_at: number }>()
+
+    if (!existing || existing.reset_at <= nowMs) {
+      await db
+        .prepare(
+          "INSERT INTO rate_limits (bucket_key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(bucket_key) DO UPDATE SET count = 1, reset_at = excluded.reset_at"
+        )
+        .bind(bucketHash, resetAt)
+        .run()
+      return { allowed: true, retryAfterSeconds: 0 }
+    }
+
+    if (existing.count >= maxRequests) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((existing.reset_at - nowMs) / 1000))
+      return { allowed: false, retryAfterSeconds }
+    }
+
+    await db
+      .prepare("UPDATE rate_limits SET count = count + 1 WHERE bucket_key = ?")
+      .bind(bucketHash)
+      .run()
+    return { allowed: true, retryAfterSeconds: 0 }
+  } catch {
+    // Fail open if rate_limits table is mid-migration so legitimate syncs never break
+    return { allowed: true, retryAfterSeconds: 0 }
+  }
+}
+
 // ---------------------------------------------------------------- Passkey Handlers
 
 async function handlePasskeyChallenge(
   request: Request,
-  env: Env,
+  env: WorkerEnv,
   origin: string | null,
   allowedOrigins: Set<string>
 ): Promise<Response> {
   if (!requireJsonContentType(request)) {
     return jsonResponse({ error: "unsupported_media_type" }, 415, origin, allowedOrigins)
+  }
+  const rl = await checkHashedIpRateLimit(env.SYNC_DB, "passkey_challenge", request, CHALLENGE_RATE_LIMIT)
+  if (!rl.allowed) {
+    return jsonResponse(
+      { error: "rate_limited", retry_after_seconds: rl.retryAfterSeconds },
+      429,
+      origin,
+      allowedOrigins
+    )
   }
   const rawBody = await readBoundedUtf8(request, 2048)
   if (!rawBody.ok) {
@@ -774,7 +841,7 @@ async function handlePasskeyListOrDelete(
 
 async function handleVaultRequest(
   request: Request,
-  env: Env,
+  env: WorkerEnv,
   app: SyncApp,
   vaultId: string,
   origin: string | null,
@@ -862,6 +929,27 @@ async function handleVaultRequest(
           origin,
           allowedOrigins
         )
+      }
+
+      const rl = await checkHashedIpRateLimit(env.SYNC_DB, "vault_create", request, VAULT_CREATE_RATE_LIMIT)
+      if (!rl.allowed) {
+        return jsonResponse(
+          { error: "rate_limited", retry_after_seconds: rl.retryAfterSeconds },
+          429,
+          origin,
+          allowedOrigins
+        )
+      }
+
+      const maxVaultsParsed = Number(env.MAX_TOTAL_VAULTS)
+      const maxVaults =
+        Number.isFinite(maxVaultsParsed) && maxVaultsParsed > 0 ? maxVaultsParsed : DEFAULT_MAX_TOTAL_VAULTS
+      const countRow = await env.SYNC_DB.prepare("SELECT COUNT(*) AS total FROM vaults")
+        .first<{ total: number }>()
+        .catch(() => null)
+      if (countRow && typeof countRow.total === "number" && countRow.total >= maxVaults) {
+        logEvent({ event: "vault_capacity_reached", app, status: 507, total: countRow.total })
+        return jsonResponse({ error: "vault_capacity_reached" }, 507, origin, allowedOrigins)
       }
 
       try {
@@ -1445,8 +1533,9 @@ export default {
       await env.SYNC_DB.prepare("DELETE FROM passkey_challenges WHERE expires_at < ?")
         .bind(Date.now())
         .run()
+      await pruneStaleMultiUserResources(env.SYNC_DB)
     } catch {
-      // Non-fatal challenge cleanup
+      // Non-fatal challenge & TTL cleanup
     }
     try {
       const summary = await runWeeklyScanPass({ db: env.SYNC_DB })

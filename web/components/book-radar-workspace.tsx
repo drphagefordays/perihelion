@@ -89,6 +89,7 @@ import {
 } from "@/lib/calibration"
 import { isBacklist, onReleaseRadar, releaseLabel } from "@/lib/backlist"
 import {
+  nextUserTimestamp,
   recordAddAuthor,
   recordAlreadyRead,
   recordBoost,
@@ -104,7 +105,15 @@ import {
   type SignalResult,
   type SignalState,
 } from "@/lib/signals"
+import type { ProfileSnapshot } from "@/lib/merge"
 import { parseSnapshot } from "@/lib/schema"
+import {
+  checkLiveUpstreamCatalog,
+  loadUpstreamOtaMeta,
+  saveUpstreamOtaMeta,
+} from "@/lib/upstream-ota"
+import { buildPersonalReleaseIcs } from "@/lib/personal-ics"
+import { fetchCompanionCrossoverAuthors } from "@/lib/crossover-bridge"
 import {
   type ScanSteeringPref,
   buildAnonymizedSteeringSignal,
@@ -440,6 +449,10 @@ export function BookRadarWorkspace({
   const [activeCelebration, setActiveCelebration] = React.useState<TelemetryCelebrationPayload | null>(null)
   const [floatingTp, setFloatingTp] = React.useState<{ delta: number; seq: number } | null>(null)
   const [androidPortal, setAndroidPortal] = React.useState(false)
+  const [liveUpstreamOverride, setLiveUpstreamOverride] = React.useState<ProfileSnapshot | null>(null)
+  const [liveThemesOverride, setLiveThemesOverride] = React.useState<ThemesData | undefined>(undefined)
+  const [liveHintsOverride, setLiveHintsOverride] = React.useState<DiscoveryHints | null>(null)
+  const [importingCrossover, setImportingCrossover] = React.useState(false)
 
   const fileHandleRef = React.useRef<LocalFileHandle | null>(null)
   const progressionRecordRef = React.useRef<ProgressionRecord | null>(null)
@@ -479,10 +492,20 @@ export function BookRadarWorkspace({
     preferredLanguageRef.current = preferredLanguage
   }, [preferredLanguage])
 
-  const upstreamSnapshot = React.useMemo(
+  const buildUpstreamSnapshot = React.useMemo(
     () => ({ authorsData: initialAuthors, tasteData: initialTaste, booksData: initialBooks }),
     [initialAuthors, initialTaste, initialBooks]
   )
+  const buildCatalogFp = React.useMemo(
+    () => computeCatalogFingerprint(buildUpstreamSnapshot),
+    [buildUpstreamSnapshot]
+  )
+  const upstreamSnapshot = React.useMemo(
+    () => liveUpstreamOverride ?? buildUpstreamSnapshot,
+    [liveUpstreamOverride, buildUpstreamSnapshot]
+  )
+  const effectiveThemesData = liveThemesOverride ?? themesData
+  const effectiveDiscoveryHints = liveHintsOverride ?? discoveryHints
   const upstreamCatalogFp = React.useMemo(
     () => computeCatalogFingerprint(upstreamSnapshot),
     [upstreamSnapshot]
@@ -554,15 +577,15 @@ export function BookRadarWorkspace({
 
           const seenFp = localStorage.getItem(catalogFpKey(profileId))
           if (!seenFp) {
-            localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
+            localStorage.setItem(catalogFpKey(profileId), buildCatalogFp)
             setPendingUpdate(null)
-          } else if (seenFp !== upstreamCatalogFp) {
+          } else if (seenFp !== buildCatalogFp) {
             const includeStarter = isDefault && localStorage.getItem(INITIATED_KEY) !== "custom"
-            const diff = inspectCatalogUpdate(snapshot, upstreamSnapshot, includeStarter)
+            const diff = inspectCatalogUpdate(snapshot, buildUpstreamSnapshot, includeStarter)
             if (diff.newBooksForUser + diff.newStarterBooks + diff.updatedMetadata > 0) {
               setPendingUpdate(diff)
             } else {
-              localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
+              localStorage.setItem(catalogFpKey(profileId), buildCatalogFp)
               setPendingUpdate(null)
             }
           } else {
@@ -583,12 +606,12 @@ export function BookRadarWorkspace({
       setBooksData(initialBooks)
       setPendingUpdate(null)
       try {
-        localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
+        localStorage.setItem(catalogFpKey(profileId), buildCatalogFp)
       } catch {
         // Ignore storage errors
       }
     },
-    [initialAuthors, initialTaste, initialBooks, upstreamCatalogFp, upstreamSnapshot]
+    [initialAuthors, initialTaste, initialBooks, buildCatalogFp, buildUpstreamSnapshot]
   )
 
   const buildMemoryEnvelope = React.useCallback(
@@ -961,7 +984,7 @@ export function BookRadarWorkspace({
         setCanCloseOnboarding(false)
         setOnboardingSessionKey((k) => k + 1)
         setOnboardingOpen(true)
-        localStorage.setItem(catalogFpKey(validActive), upstreamCatalogFp)
+        localStorage.setItem(catalogFpKey(validActive), buildCatalogFp)
       } else {
         profileNameRef.current = activeMeta.name
         setProfileNameInput(activeMeta.name)
@@ -969,7 +992,7 @@ export function BookRadarWorkspace({
           !hashSyncKey &&
           !quizRecoveryDone &&
           initiatedMode !== "showcase" &&
-          isPrematureUnquizzedProfile(latestRef.current, upstreamSnapshot)
+          isPrematureUnquizzedProfile(latestRef.current, buildUpstreamSnapshot)
         if (needsQuizRecovery) {
           awaitingFirstOnboardingRef.current = true
           onboardingCompletedRef.current = false
@@ -1088,7 +1111,53 @@ export function BookRadarWorkspace({
     } catch {
       setHandleChecked(true)
     }
-  }, [buildMemoryEnvelope, checkPrivateScanDrop, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, upstreamCatalogFp, upstreamSnapshot])
+  }, [buildMemoryEnvelope, checkPrivateScanDrop, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, buildCatalogFp, buildUpstreamSnapshot])
+
+  // Live OTA shared-catalogue poller (24h ETag-cached; refreshes frozen Android APK assets)
+  React.useEffect(() => {
+    if (onboardingOpen) return
+    const timer = window.setTimeout(() => {
+      if (!onboardingCompletedRef.current) return
+      const otaMeta = loadUpstreamOtaMeta("perihelion")
+      const pid = activeProfileIdRef.current
+      const currentFp = localStorage.getItem(catalogFpKey(pid)) || upstreamCatalogFp
+      void checkLiveUpstreamCatalog({
+        app: "perihelion",
+        currentFingerprint: currentFp,
+        lastCheckedAt: otaMeta.lastCheckedAt,
+        etag: otaMeta.etag,
+        commitSha: otaMeta.commitSha,
+      }).then((res) => {
+        if (res.status === "unchanged") {
+          saveUpstreamOtaMeta("perihelion", {
+            lastCheckedAt: res.checkedAt,
+            etag: res.etag,
+            commitSha: res.commitSha,
+            lastFingerprint: res.fingerprint,
+          })
+          return
+        }
+        if (res.status === "updated") {
+          saveUpstreamOtaMeta("perihelion", {
+            lastCheckedAt: res.checkedAt,
+            etag: res.etag,
+            commitSha: res.commitSha,
+            lastFingerprint: res.fingerprint,
+          })
+          setLiveUpstreamOverride(res.snapshot)
+          if (res.themesData) setLiveThemesOverride(res.themesData)
+          setLiveHintsOverride(res.discoveryHints)
+          const isDefault = pid === "default"
+          const includeStarter = isDefault && localStorage.getItem(INITIATED_KEY) !== "custom"
+          const diff = inspectCatalogUpdate(latestRef.current, res.snapshot, includeStarter)
+          if (diff.newBooksForUser + diff.newStarterBooks + diff.updatedMetadata > 0) {
+            setPendingUpdate(diff)
+          }
+        }
+      })
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [onboardingOpen, upstreamCatalogFp])
 
   // Flush pending encrypted cloud sync on tab hide or network reconnect
   React.useEffect(() => {
@@ -1583,9 +1652,9 @@ export function BookRadarWorkspace({
       awardBoostOf: AWARD_BOOST_OF,
       legacyPairs: LEGACY_PAIRS,
       today: todayIso ?? undefined,
-      themes: themesData,
+      themes: effectiveThemesData,
     }),
-    [booksData.books, authorsData.authors, tasteData, todayIso, themesData]
+    [booksData.books, authorsData.authors, tasteData, todayIso, effectiveThemesData]
   )
   const model = React.useMemo(() => buildModel(modelInputs), [modelInputs])
 
@@ -1671,7 +1740,7 @@ export function BookRadarWorkspace({
     () => makeAuthorResolver(booksData.books, authorsData.authors),
     [booksData.books, authorsData.authors]
   )
-  const hintOrder = React.useMemo(() => compareByHints(discoveryHints), [discoveryHints])
+  const hintOrder = React.useMemo(() => compareByHints(effectiveDiscoveryHints), [effectiveDiscoveryHints])
 
   const honorAlerts = React.useMemo(
     () => collectHonorAlerts(releaseBooks),
@@ -2040,7 +2109,7 @@ export function BookRadarWorkspace({
 
   /** Accept / reject / rename / merge a proposed theme (a logged event, with Undo). */
   const handleThemeDecision = (args: ThemeDecisionArgs) => {
-    const r = recordThemeDecision(signalState(), args, localIsoDate(), themesData)
+    const r = recordThemeDecision(signalState(), args, localIsoDate(), effectiveThemesData)
     if (!applySignal(r)) {
       toaster("Nothing to change", { description: r.reason || undefined })
       return
@@ -2268,7 +2337,9 @@ export function BookRadarWorkspace({
   const handleSetPages = (bookId: string, pages: number | undefined) => {
     const nextBooks: BooksData = {
       ...booksData,
-      books: booksData.books.map((b) => (b.id === bookId ? { ...b, pages } : b)),
+      books: booksData.books.map((b) =>
+        b.id === bookId ? { ...b, pages, user_updated_at: nextUserTimestamp(b.user_updated_at) } : b
+      ),
     }
     setBooksData(nextBooks)
     persistLocal(authorsData, tasteData, nextBooks)
@@ -2296,6 +2367,7 @@ export function BookRadarWorkspace({
                   : b.started_date,
               // Leaving the queue clears its slot.
               queue_rank: status === "want" ? b.queue_rank : undefined,
+              user_updated_at: nextUserTimestamp(b.user_updated_at),
             }
           : b
       ),
@@ -2328,7 +2400,13 @@ export function BookRadarWorkspace({
   }
 
   const handleReorderQueue = (orderedIds: string[]) => {
-    const nextBooks: BooksData = { ...booksData, books: rankQueue(booksData.books, orderedIds) }
+    const prevById = new Map(booksData.books.map((b) => [b.id, b.queue_rank]))
+    const ranked = rankQueue(booksData.books, orderedIds).map((b) =>
+      b.queue_rank !== prevById.get(b.id)
+        ? { ...b, user_updated_at: nextUserTimestamp(b.user_updated_at) }
+        : b
+    )
+    const nextBooks: BooksData = { ...booksData, books: ranked }
     setBooksData(nextBooks)
     persistLocal(authorsData, tasteData, nextBooks)
   }
@@ -2338,7 +2416,7 @@ export function BookRadarWorkspace({
       ...booksData,
       books: booksData.books.map((b) => {
         if (b.id !== bookId) return b
-        const next = { ...b, ...patch }
+        const next = { ...b, ...patch, user_updated_at: nextUserTimestamp(b.user_updated_at) }
         if (next.pages && next.current_page) next.current_page = Math.min(next.current_page, next.pages)
         return next
       }),
@@ -2375,7 +2453,9 @@ export function BookRadarWorkspace({
       ...booksData,
       updated_at: new Date().toISOString(),
       books: booksData.books.map((b) =>
-        b.id === bookId ? { ...b, user_note: clean || undefined } : b
+        b.id === bookId
+          ? { ...b, user_note: clean || undefined, user_updated_at: nextUserTimestamp(b.user_updated_at) }
+          : b
       ),
     }
     setBooksData(nextBooks)
@@ -2645,6 +2725,133 @@ export function BookRadarWorkspace({
         if (hits.length === 0) toaster("No new Open Library voices found right now — try again shortly")
       })
       .finally(() => setScoutingExpansion(false))
+  }
+
+  const handleExportPersonalIcs = () => {
+    const activeMeta = profilesRef.current.find((p) => p.id === activeProfileIdRef.current)
+    const { ics, eventCount, filename } = buildPersonalReleaseIcs({
+      app: "perihelion",
+      profileName: profileNameRef.current || activeMeta?.name,
+      books: allScoredBooks,
+      authors: authorsData.authors,
+      follows: follows ?? EMPTY_FOLLOWS,
+      todayIso: todayIso ?? undefined,
+    })
+    if (!exportViaAndroidBridge(filename, "text/calendar", ics)) {
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" })
+      const a = document.createElement("a")
+      a.href = URL.createObjectURL(blob)
+      a.download = filename
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 0)
+    }
+    toaster(
+      eventCount > 0
+        ? `Exported ${eventCount} upcoming ${eventCount === 1 ? "release" : "releases"} (.ics)`
+        : "Exported calendar (.ics) — follow authors or boost upcoming titles to populate events"
+    )
+  }
+
+  const handleImportCompanionAuthors = async () => {
+    if (importingCrossover) return
+    const syncKey = cloudMetaRef.current?.syncKey || cloudSyncKey
+    if (!syncKey) {
+      toaster("Connect Cloud Sync first", {
+        description: "Link your Unified Sync Key so Perihelion can decrypt your Emberglass roster.",
+      })
+      return
+    }
+    setImportingCrossover(true)
+    try {
+      const cur = latestRef.current
+      const allowedKeys = Object.keys(cur.tasteData.tag_weights ?? {})
+      const res = await fetchCompanionCrossoverAuthors({
+        currentApp: "perihelion",
+        syncKey,
+        existingAuthors: cur.authorsData.authors,
+        allowedTagKeys: allowedKeys,
+      })
+      if (res.status !== "ok") {
+        toaster("No companion authors imported", { description: res.message })
+        return
+      }
+      if (res.candidates.length === 0) {
+        toaster("Crossover roster already in sync", {
+          description: "Every active author in your Emberglass vault is already tracked here.",
+        })
+        return
+      }
+      const today = localIsoDate()
+      let working: SignalState = {
+        booksData: cur.booksData,
+        authorsData: cur.authorsData,
+        tasteData: cur.tasteData,
+      }
+      const importedAuthors: Author[] = []
+      for (const cand of res.candidates) {
+        const added = recordAddAuthor(
+          working,
+          {
+            id: cand.id,
+            name: cand.name,
+            tier: cand.tier,
+            tags: cand.mappedTags,
+            notable_works: cand.notable_works,
+            aliases: cand.aliases,
+          },
+          today
+        )
+        if (added.entry) {
+          working = added.state
+          const inserted = working.authorsData.authors.at(-1)
+          if (inserted) importedAuthors.push(inserted)
+        }
+      }
+      if (importedAuthors.length === 0) {
+        toaster("Crossover roster already in sync")
+        return
+      }
+      const nextFollows = followAuthors(
+        followsRef.current,
+        importedAuthors.map((a) => a.id),
+        working.booksData.books,
+        today,
+        working.authorsData.authors
+      )
+      followsRef.current = nextFollows
+      setFollows(nextFollows)
+      saveFollows(activeProfileIdRef.current, nextFollows)
+      setAuthorsData(working.authorsData)
+      setTasteData(working.tasteData)
+      setBooksData(working.booksData)
+      persistLocal(working.authorsData, working.tasteData, working.booksData)
+      toaster(
+        `Imported ${importedAuthors.length} crossover ${importedAuthors.length === 1 ? "author" : "authors"} from Emberglass`,
+        { description: "Fetching their Sci-Fi editions live…" }
+      )
+      setFetchingReleases(true)
+      void fetchBooksForRoster(importedAuthors, allowedKeys, {
+        maxPerAuthor: 3,
+        todayIso: today,
+        language: preferredLanguageRef.current,
+        onBatch: (batch) => {
+          const latest = latestRef.current
+          const { books: merged, addedCount } = mergeFetchedBooks(latest.booksData.books, batch)
+          if (addedCount > 0) {
+            const nextBooksData = { ...latest.booksData, updated_at: new Date().toISOString(), books: merged }
+            const snap = snapshotFor(merged, followsRef.current, latest.authorsData.authors)
+            const syncedFollows = { ...followsRef.current, ...snap }
+            followsRef.current = syncedFollows
+            setFollows(syncedFollows)
+            saveFollows(activeProfileIdRef.current, syncedFollows)
+            setBooksData(nextBooksData)
+            persistLocal(latest.authorsData, latest.tasteData, nextBooksData)
+          }
+        },
+      }).finally(() => setFetchingReleases(false))
+    } finally {
+      setImportingCrossover(false)
+    }
   }
 
   const handleRefreshReleases = () => {
@@ -4439,6 +4646,8 @@ export function BookRadarWorkspace({
         onScoutLiveExpansion={handleScoutLiveExpansion}
         onRefreshReleases={handleRefreshReleases}
         onOpenOnboarding={openAuthorOnboarding}
+        importingCrossover={importingCrossover}
+        onImportCompanionAuthors={() => void handleImportCompanionAuthors()}
       />
 
       <TasteDrawer
@@ -4497,6 +4706,9 @@ export function BookRadarWorkspace({
         lastScanAt={lastScanAt}
         fetchingReleases={fetchingReleases}
         onRefreshReleases={handleRefreshReleases}
+        onExportPersonalIcs={handleExportPersonalIcs}
+        importingCrossover={importingCrossover}
+        onImportCompanionAuthors={() => void handleImportCompanionAuthors()}
         onCopyUrl={(url) => {
           if (!copyViaAndroidBridge(url)) {
             void navigator.clipboard?.writeText(url)

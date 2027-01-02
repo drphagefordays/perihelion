@@ -38,6 +38,7 @@ export interface ScanSteeringRow {
   edition_language: string
   updated_at: string
   last_scanned_at: string | null
+  author_cursor?: number
 }
 
 export interface ScanDropRow {
@@ -81,9 +82,11 @@ const MAX_TAG_WEIGHTS = 40
 const MAX_AUTHORS = 60
 const MAX_DROP_BOOKS = 24
 const MAX_AUTHORS_PER_VAULT_SCAN = 10
+const MAX_ITUNES_CORE_PER_VAULT = 3
 const MAX_THEMES_PER_VAULT_SCAN = 2
 const DEFAULT_MAX_SUBREQUESTS = 35
 const COOLDOWN_DAYS = 6
+const ABANDONED_TTL_DAYS = 180
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,47}$/
 const LANG_ALIAS: Record<string, string> = {
@@ -496,6 +499,123 @@ function docToDropBook(
   }
 }
 
+export function sliceRotatingWindow<T>(
+  items: T[],
+  startCursor: number,
+  windowSize: number
+): { window: T[]; nextCursor: number } {
+  const total = items.length
+  if (total === 0) return { window: [], nextCursor: 0 }
+  const normalizedStart = ((Math.trunc(startCursor) % total) + total) % total
+  if (total <= windowSize) {
+    return { window: [...items], nextCursor: 0 }
+  }
+  const out: T[] = []
+  for (let i = 0; i < windowSize; i++) {
+    out.push(items[(normalizedStart + i) % total])
+  }
+  return {
+    window: out,
+    nextCursor: (normalizedStart + windowSize) % total,
+  }
+}
+
+interface AppleEbookResult {
+  trackId?: number
+  trackName?: string
+  artistName?: string
+  releaseDate?: string
+  description?: string
+  artworkUrl100?: string
+  trackViewUrl?: string
+  genres?: string[]
+}
+
+function stripHtmlTags(raw: string): string {
+  return raw
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+function appleDocToDropBook(
+  item: AppleEbookResult,
+  targetAuthor: { id: string; name: string },
+  fallbackTags: string[],
+  todayIso: string,
+  minYear: number,
+  maxYear: number
+): ScanDropBook | null {
+  const title = cleanText(item.trackName, 140)
+  if (!title || title.length < 2) return null
+  if (/\b(box\s*set|omnibus|study\s+guide|summary\s+of|coloring\s+book|sampler)\b/i.test(title)) {
+    return null
+  }
+  const artist = cleanText(item.artistName, 80)
+  if (!artist) return null
+  // Confirm author last token matches so unrelated namesakes don't leak in
+  const targetTokens = targetAuthor.name.toLowerCase().split(/\s+/).filter(Boolean)
+  const lastToken = targetTokens[targetTokens.length - 1] ?? ""
+  if (lastToken.length >= 3 && !artist.toLowerCase().includes(lastToken)) return null
+
+  const relRaw = typeof item.releaseDate === "string" ? item.releaseDate.slice(0, 10) : ""
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(relRaw)) return null
+  const year = Number(relRaw.slice(0, 4))
+  if (year < minYear || year > maxYear) return null
+
+  const bookId = `${targetAuthor.id}-${slugify(title)}`.slice(0, 96)
+  const coverUrl =
+    typeof item.artworkUrl100 === "string" && item.artworkUrl100.startsWith("https://")
+      ? item.artworkUrl100.replace(/100x100bb/i, "600x600bb")
+      : undefined
+  const cleanDesc =
+    typeof item.description === "string" && item.description.trim().length > 20
+      ? cleanText(stripHtmlTags(item.description), 360)
+      : `Pre-order / release discovered via weekly private scan.`
+  const status: "Upcoming" | "Released" = relRaw >= todayIso ? "Upcoming" : "Released"
+
+  return {
+    id: bookId,
+    title,
+    author: targetAuthor.name,
+    author_id: targetAuthor.id,
+    release_date: relRaw,
+    status,
+    tags: fallbackTags.slice(0, 3),
+    synopsis: cleanDesc,
+    ...(coverUrl ? { cover_url: coverUrl } : {}),
+    ...(typeof item.trackViewUrl === "string" && item.trackViewUrl.startsWith("https://")
+      ? { url: item.trackViewUrl }
+      : {}),
+    source: "weekly-scan",
+  }
+}
+
+async function queryAppleBooks(
+  url: string,
+  fetchImpl: typeof fetch
+): Promise<AppleEbookResult[]> {
+  try {
+    const res = await fetchImpl(url, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": OL_USER_AGENT,
+      },
+    })
+    if (!res.ok) return []
+    const json = (await res.json()) as { results?: AppleEbookResult[] }
+    return Array.isArray(json.results) ? json.results : []
+  } catch {
+    return []
+  }
+}
+
 async function queryOpenLibrary(
   url: string,
   fetchImpl: typeof fetch
@@ -547,13 +667,14 @@ export async function runWeeklyScanPass(opts: {
 
   const dueRes = await opts.db
     .prepare(
-      "SELECT vault_id, app, auth_hash, discovery_focus_json, tag_weights_json, authors_json, edition_language, updated_at, last_scanned_at FROM scan_steering WHERE last_scanned_at IS NULL OR last_scanned_at < ? ORDER BY COALESCE(last_scanned_at, '1970-01-01T00:00:00.000Z') ASC LIMIT 25"
+      "SELECT vault_id, app, auth_hash, discovery_focus_json, tag_weights_json, authors_json, edition_language, updated_at, last_scanned_at, author_cursor FROM scan_steering WHERE last_scanned_at IS NULL OR last_scanned_at < ? ORDER BY COALESCE(last_scanned_at, '1970-01-01T00:00:00.000Z') ASC LIMIT 25"
     )
     .bind(cutoffIso)
     .all<ScanSteeringRow>()
 
   const dueRows = dueRes.results ?? []
   const queryCache = new Map<string, OpenLibraryDoc[]>()
+  const appleCache = new Map<string, AppleEbookResult[]>()
   let subrequestsUsed = 0
   let cacheHits = 0
   let vaultsScanned = 0
@@ -572,6 +693,19 @@ export async function runWeeklyScanPass(opts: {
     return docs
   }
 
+  const fetchAppleCached = async (url: string): Promise<AppleEbookResult[] | null> => {
+    const cached = appleCache.get(url)
+    if (cached) {
+      cacheHits++
+      return cached
+    }
+    if (subrequestsUsed >= maxSubrequests) return null
+    subrequestsUsed++
+    const results = await queryAppleBooks(url, fetchImpl)
+    appleCache.set(url, results)
+    return results
+  }
+
   const fields = "key,title,author_name,first_publish_year,publish_date,isbn,cover_i,number_of_pages_median,language,subject"
 
   for (const row of dueRows) {
@@ -582,17 +716,24 @@ export async function runWeeklyScanPass(opts: {
     const normalizedLang = LANG_ALIAS[row.edition_language] ?? row.edition_language
     const langCode = normalizedLang && normalizedLang !== "all" && VALID_LANGS.has(normalizedLang) ? normalizedLang : null
 
-    // Prioritize core authors first, then watchlist, capped per vault for budget fairness
-    const sortedAuthors = [
+    // Prioritize core authors first, then watchlist, and rotate through full 60-author roster across weekly passes!
+    const orderedAuthors = [
       ...authors.filter((a) => a.tier === "core"),
       ...authors.filter((a) => a.tier !== "core"),
-    ].slice(0, MAX_AUTHORS_PER_VAULT_SCAN)
+    ]
+    const startCursor = typeof row.author_cursor === "number" && Number.isFinite(row.author_cursor) ? row.author_cursor : 0
+    const { window: sortedAuthors } = sliceRotatingWindow(
+      orderedAuthors,
+      startCursor,
+      MAX_AUTHORS_PER_VAULT_SCAN
+    )
     const topThemes = focus.slice(0, MAX_THEMES_PER_VAULT_SCAN)
 
     const dropBooks: ScanDropBook[] = []
     const seenKeys = new Set<string>()
     let authorsChecked = 0
     let themesChecked = 0
+    let appleAuthorsChecked = 0
     let budgetExhaustedMidVault = false
 
     for (const author of sortedAuthors) {
@@ -623,6 +764,37 @@ export async function runWeeklyScanPass(opts: {
         dropBooks.push(book)
         addedForAuthor++
       }
+
+      // Supplement top core authors with Apple Books pre-order lookup (exact future dates & 600x600 covers)
+      if (
+        author.tier === "core" &&
+        appleAuthorsChecked < MAX_ITUNES_CORE_PER_VAULT &&
+        (!langCode || langCode === "eng") &&
+        dropBooks.length < MAX_DROP_BOOKS
+      ) {
+        const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(author.name)}&entity=ebook&media=ebook&limit=6`
+        const appleDocs = await fetchAppleCached(itunesUrl)
+        if (appleDocs !== null) {
+          appleAuthorsChecked++
+          for (const item of appleDocs) {
+            if (addedForAuthor >= 3 || dropBooks.length >= MAX_DROP_BOOKS) break
+            const book = appleDocToDropBook(
+              item,
+              { id: author.id, name: author.name },
+              fallbackTags,
+              todayIso,
+              minYear,
+              maxYear
+            )
+            if (!book) continue
+            const key = normalizeBookKey(book.author, book.title)
+            if (seenKeys.has(key)) continue
+            seenKeys.add(key)
+            dropBooks.push(book)
+            addedForAuthor++
+          }
+        }
+      }
     }
 
     if (!budgetExhaustedMidVault) {
@@ -649,13 +821,19 @@ export async function runWeeklyScanPass(opts: {
       }
     }
 
-    // Only advance cooldown if we actually ran queries (or vault had nothing to query)
+    // Only advance cooldown & rotating author cursor if we actually ran queries (or vault had nothing to query)
     if (authorsChecked > 0 || themesChecked > 0 || (sortedAuthors.length === 0 && topThemes.length === 0)) {
+      const nextCursor =
+        orderedAuthors.length <= MAX_AUTHORS_PER_VAULT_SCAN
+          ? 0
+          : (startCursor + authorsChecked) % orderedAuthors.length
       const stats = {
         authors_checked: authorsChecked,
+        apple_checked: appleAuthorsChecked,
         themes_checked: themesChecked,
         focus: topThemes,
         books_found: dropBooks.length,
+        next_author_cursor: nextCursor,
       }
       await opts.db
         .prepare(
@@ -672,8 +850,8 @@ export async function runWeeklyScanPass(opts: {
         .run()
 
       await opts.db
-        .prepare("UPDATE scan_steering SET last_scanned_at = ? WHERE vault_id = ? AND app = ?")
-        .bind(nowIso, row.vault_id, row.app)
+        .prepare("UPDATE scan_steering SET last_scanned_at = ?, author_cursor = ? WHERE vault_id = ? AND app = ?")
+        .bind(nowIso, nextCursor, row.vault_id, row.app)
         .run()
 
       vaultsScanned++
@@ -688,4 +866,29 @@ export async function runWeeklyScanPass(opts: {
     cache_hits: cacheHits,
     books_dropped: booksDropped,
   }
+}
+
+export async function pruneStaleMultiUserResources(
+  db: D1Database,
+  now = new Date()
+): Promise<void> {
+  const nowMs = now.getTime()
+  const staleIso = new Date(nowMs - ABANDONED_TTL_DAYS * 86_400_000).toISOString()
+  await db.prepare("DELETE FROM rate_limits WHERE reset_at < ?").bind(nowMs).run().catch(() => undefined)
+  // Prune abandoned empty v1 vaults and stale scan rows inactive for > 180 days
+  await db
+    .prepare("DELETE FROM vaults WHERE version = 1 AND updated_at < ?")
+    .bind(staleIso)
+    .run()
+    .catch(() => undefined)
+  await db
+    .prepare("DELETE FROM scan_steering WHERE updated_at < ?")
+    .bind(staleIso)
+    .run()
+    .catch(() => undefined)
+  await db
+    .prepare("DELETE FROM scan_drops WHERE scanned_at < ?")
+    .bind(staleIso)
+    .run()
+    .catch(() => undefined)
 }

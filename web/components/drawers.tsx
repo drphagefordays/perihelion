@@ -114,6 +114,8 @@ interface AuthorsDrawerProps {
   onScoutLiveExpansion?: () => void
   onRefreshReleases?: () => void
   onOpenOnboarding?: () => void
+  importingCrossover?: boolean
+  onImportCompanionAuthors?: () => void
 }
 
 export function AuthorsDrawer({
@@ -136,6 +138,8 @@ export function AuthorsDrawer({
   onScoutLiveExpansion,
   onRefreshReleases,
   onOpenOnboarding,
+  importingCrossover = false,
+  onImportCompanionAuthors,
 }: AuthorsDrawerProps) {
   const [tierFilter, setTierFilter] = React.useState<string>("all")
   const [newName, setNewName] = React.useState("")
@@ -634,6 +638,33 @@ export function AuthorsDrawer({
                 Optional suggestions based on your tastes and under-explored subgenres—never added unless you choose them.
               </p>
 
+              {onImportCompanionAuthors && (
+                <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/25 bg-amber-950/10 px-2.5 py-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-medium text-amber-700 dark:text-amber-300">
+                      Companion Realm Bridge · Emberglass
+                    </div>
+                    <div className="truncate text-[10.5px] text-neutral-500">
+                      Pull crossover authors from your encrypted Emberglass vault
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    disabled={importingCrossover}
+                    onClick={onImportCompanionAuthors}
+                    className="h-7 shrink-0 gap-1 px-2.5 text-[11px]"
+                  >
+                    {importingCrossover ? (
+                      <Loader2Icon className="size-3 animate-spin" />
+                    ) : (
+                      <DownloadIcon className="size-3" />
+                    )}
+                    <span>{importingCrossover ? "Importing…" : "Import"}</span>
+                  </Button>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 {expansionSuggestions.map((s) => (
                   <div
@@ -1049,6 +1080,9 @@ interface SyncDrawerProps {
   lastScanAt: string | null
   fetchingReleases: boolean
   onRefreshReleases: () => void
+  onExportPersonalIcs?: () => void
+  importingCrossover?: boolean
+  onImportCompanionAuthors?: () => void
 }
 
 export function SyncDrawer({
@@ -1060,6 +1094,9 @@ export function SyncDrawer({
   lastScanAt,
   fetchingReleases,
   onRefreshReleases,
+  onExportPersonalIcs,
+  importingCrossover = false,
+  onImportCompanionAuthors,
 }: SyncDrawerProps) {
   const feeds = [
     { path: "api/upcoming.json", label: "Upcoming Releases JSON" },
@@ -1144,6 +1181,51 @@ export function SyncDrawer({
               </Button>
             </div>
           </div>
+
+          {(onExportPersonalIcs || onImportCompanionAuthors) && (
+            <div className="space-y-2.5 rounded-lg border border-cyan-500/25 bg-cyan-950/10 p-3.5 dark:bg-cyan-950/15">
+              <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
+                Personal Calendar &amp; Companion Bridge
+              </div>
+              {onExportPersonalIcs && (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs leading-snug text-neutral-600 dark:text-neutral-400">
+                    Export an RFC 5545 <code className="font-mono text-[11px]">.ics</code> calendar of your followed, boosted, and core upcoming releases (generated locally).
+                  </p>
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-8 shrink-0 gap-1.5 text-xs"
+                    onClick={onExportPersonalIcs}
+                  >
+                    <DownloadIcon className="size-3.5" />
+                    <span>Export My .ics</span>
+                  </Button>
+                </div>
+              )}
+              {onImportCompanionAuthors && (
+                <div className="flex items-center justify-between gap-3 border-t border-cyan-500/15 pt-2.5">
+                  <p className="text-xs leading-snug text-neutral-600 dark:text-neutral-400">
+                    Import non-muted crossover authors from your companion Emberglass encrypted vault.
+                  </p>
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    disabled={importingCrossover}
+                    className="h-8 shrink-0 gap-1.5 text-xs"
+                    onClick={onImportCompanionAuthors}
+                  >
+                    {importingCrossover ? (
+                      <Loader2Icon className="size-3.5 animate-spin" />
+                    ) : (
+                      <OrbitIcon className="size-3.5" />
+                    )}
+                    <span>{importingCrossover ? "Importing…" : "Import Emberglass"}</span>
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
             <div className="mb-1 font-mono text-[11px] uppercase text-neutral-500">

@@ -51,6 +51,7 @@ function createFakeD1() {
   const passkeys = new Map<string, StoredPasskey>()
   const steering = new Map<string, ScanSteeringRow>()
   const drops = new Map<string, ScanDropRow>()
+  const rateLimits = new Map<string, { count: number; reset_at: number }>()
   const keyOf = (vaultId: string, app: string) => `${app}:${vaultId}`
 
   const db = {
@@ -101,6 +102,14 @@ function createFakeD1() {
             const [vaultId, app] = bindings as [string, string]
             const row = drops.get(keyOf(vaultId, app))
             return (row ? { ...row } : null) as T | null
+          }
+          if (normalizedSql.includes("SELECT COUNT(*) AS total FROM vaults")) {
+            return { total: rows.size } as T
+          }
+          if (normalizedSql.includes("FROM rate_limits WHERE bucket_key = ?")) {
+            const [bucketKey] = bindings as [string]
+            const rl = rateLimits.get(bucketKey)
+            return (rl ? { ...rl } : null) as T | null
           }
           return null
         },
@@ -261,8 +270,16 @@ function createFakeD1() {
               edition_language,
               updated_at,
               last_scanned_at: prev?.last_scanned_at ?? null,
+              author_cursor: prev?.author_cursor ?? 0,
             })
             return { success: true, meta: { changes: 1 } }
+          }
+          if (normalizedSql.startsWith("UPDATE scan_steering SET last_scanned_at = ?, author_cursor = ?")) {
+            const [lastScannedAt, cursor, vaultId, app] = bindings as [string, number, string, string]
+            const k = keyOf(vaultId, app)
+            const prev = steering.get(k)
+            if (prev) steering.set(k, { ...prev, last_scanned_at: lastScannedAt, author_cursor: cursor })
+            return { success: true, meta: { changes: prev ? 1 : 0 } }
           }
           if (normalizedSql.startsWith("UPDATE scan_steering SET last_scanned_at")) {
             const [lastScannedAt, vaultId, app] = bindings as [string, string, string]
@@ -294,13 +311,31 @@ function createFakeD1() {
             const existed = drops.delete(keyOf(vaultId, app))
             return { success: true, meta: { changes: existed ? 1 : 0 } }
           }
+          if (normalizedSql.startsWith("INSERT INTO rate_limits")) {
+            const [bucketKey, resetAt] = bindings as [string, number]
+            rateLimits.set(bucketKey, { count: 1, reset_at: resetAt })
+            return { success: true, meta: { changes: 1 } }
+          }
+          if (normalizedSql.startsWith("UPDATE rate_limits SET count = count + 1")) {
+            const [bucketKey] = bindings as [string]
+            const cur = rateLimits.get(bucketKey)
+            if (cur) rateLimits.set(bucketKey, { ...cur, count: cur.count + 1 })
+            return { success: true, meta: { changes: cur ? 1 : 0 } }
+          }
+          if (normalizedSql.startsWith("DELETE FROM rate_limits WHERE reset_at < ?")) {
+            const [nowMs] = bindings as [number]
+            for (const [k, v] of rateLimits.entries()) {
+              if (v.reset_at < nowMs) rateLimits.delete(k)
+            }
+            return { success: true, meta: { changes: 1 } }
+          }
           return { success: true, meta: { changes: 0 } }
         },
       }
       return stmt
     },
   }
-  return { db: db as unknown as D1Database, rows, challenges, passkeys, steering, drops }
+  return { db: db as unknown as D1Database, rows, challenges, passkeys, steering, drops, rateLimits }
 }
 
 /** Build a real CBOR-encoded WebAuthn attestationObject for an ES256 (P-256) public key. */
@@ -873,7 +908,12 @@ describe("multi-user private scan steering & weekly drops", () => {
     expect(summary.vaults_scanned).toBe(2)
     // Shared author Adrian Tchaikovsky AND shared theme hard-sf hit the in-memory cache!
     expect(summary.cache_hits).toBeGreaterThanOrEqual(2)
-    expect(requestedUrls.filter((u) => u.includes("Adrian%20Tchaikovsky")).length).toBe(1)
+    expect(
+      requestedUrls.filter((u) => u.includes("openlibrary.org") && u.includes("Adrian%20Tchaikovsky")).length
+    ).toBe(1)
+    expect(
+      requestedUrls.filter((u) => u.includes("itunes.apple.com") && u.includes("Adrian%20Tchaikovsky")).length
+    ).toBe(1)
 
     // User A fetches their own private drop (gets Tchaikovsky, NOT Chiang!)
     const dropA = await worker.fetch(
@@ -953,5 +993,171 @@ describe("multi-user private scan steering & weekly drops", () => {
     expect(delA.status).toBe(200)
     expect(fake.steering.size).toBe(1)
     expect(fake.drops.size).toBe(1)
+  })
+
+  it("rotates through 15+ author rosters across passes, merges Apple Books pre-orders, and enforces hashed-IP rate limits & vault quotas", async () => {
+    const bigRoster = Array.from({ length: 15 }, (_, i) => ({
+      id: `author-${i}`,
+      name: `Author Number${i}`,
+      tier: i === 0 ? ("core" as const) : ("watchlist" as const),
+      tags: ["hard-sf"],
+    }))
+
+    await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/steering/perihelion/${VAULT_A}`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${TOKEN_A}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          discovery_focus: ["hard-sf"],
+          tag_weights: { "hard-sf": 1.5 },
+          authors: bigRoster,
+          edition_language: "eng",
+        }),
+      }),
+      env
+    )
+
+    const checkedNamesPass1: string[] = []
+    const fakeFetch1: typeof fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
+      if (url.includes("openlibrary.org/search.json?author=")) {
+        const m = /author=([^&]+)/.exec(url)
+        if (m) checkedNamesPass1.push(decodeURIComponent(m[1]))
+        return new Response(JSON.stringify({ docs: [] }), { status: 200 })
+      }
+      if (url.includes("itunes.apple.com/search")) {
+        return new Response(
+          JSON.stringify({
+            results: [
+              {
+                trackName: "Preorder Nebula",
+                artistName: "Author Number0",
+                releaseDate: "2027-09-14T07:00:00Z",
+                artworkUrl100: "https://is1-ssl.mzstatic.com/image/thumb/Publication/v4/cover/100x100bb.jpg",
+                description: "<p>A sweeping deep-space pre-order discovered via Apple Books.</p>",
+                trackViewUrl: "https://books.apple.com/us/book/preorder-nebula/id123",
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      }
+      return new Response(JSON.stringify({ docs: [] }), { status: 200 })
+    }
+
+    // Pass 1 checks authors 0..9 and advances author_cursor to 10
+    await runWeeklyScanPass({
+      db: fake.db,
+      fetchImpl: fakeFetch1,
+      now: new Date("2027-01-05T04:15:00.000Z"),
+    })
+    expect(checkedNamesPass1.length).toBe(10)
+    expect(checkedNamesPass1[0]).toBe("Author Number0")
+    expect(checkedNamesPass1[9]).toBe("Author Number9")
+    expect(fake.steering.get(`perihelion:${VAULT_A}`)?.author_cursor).toBe(10)
+
+    // Verify Apple Books pre-order & upgraded 600x600 cover landed in User A's drop
+    const dropRes = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/scan-drop/perihelion/${VAULT_A}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${TOKEN_A}` },
+      }),
+      env
+    )
+    const dropJson = (await dropRes.json()) as {
+      books: Array<{ title: string; cover_url?: string; release_date: string }>
+    }
+    expect(dropJson.books[0]?.title).toBe("Preorder Nebula")
+    expect(dropJson.books[0]?.release_date).toBe("2027-09-14")
+    expect(dropJson.books[0]?.cover_url).toContain("600x600bb.jpg")
+
+    // Pass 2 (7 days later) rotates to authors 10..14 and wraps to 0..4!
+    const checkedNamesPass2: string[] = []
+    await runWeeklyScanPass({
+      db: fake.db,
+      fetchImpl: async (input) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
+        const m = /author=([^&]+)/.exec(url)
+        if (m) checkedNamesPass2.push(decodeURIComponent(m[1]))
+        return new Response(JSON.stringify({ docs: [], results: [] }), { status: 200 })
+      },
+      now: new Date("2027-01-13T04:15:00.000Z"),
+    })
+    expect(checkedNamesPass2.slice(0, 5)).toEqual([
+      "Author Number10",
+      "Author Number11",
+      "Author Number12",
+      "Author Number13",
+      "Author Number14",
+    ])
+    expect(fake.steering.get(`perihelion:${VAULT_A}`)?.author_cursor).toBe(5)
+
+    // Verify MAX_TOTAL_VAULTS quota guard returns 507 on brand-new vault creation when full
+    const cappedEnv = { ...env, MAX_TOTAL_VAULTS: "1" } as unknown as Env & {
+      SCAN_STEERING_SECRET?: string
+      MAX_TOTAL_VAULTS?: string
+    }
+    const validCt = btoa("A".repeat(48))
+    const validIv = btoa("123456789012")
+    const create1 = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/vault/perihelion/${VAULT_A}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${TOKEN_A}`,
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.42",
+        },
+        body: JSON.stringify({
+          expected_version: 0,
+          ciphertext: validCt,
+          iv: validIv,
+          encoding: "aes-gcm-hkdf-gzip-v2",
+        }),
+      }),
+      cappedEnv
+    )
+    expect(create1.status).toBe(201)
+    // Raw IP MUST NEVER appear in rate_limits keys
+    for (const k of fake.rateLimits.keys()) {
+      expect(k).not.toContain("203.0.113.42")
+    }
+
+    const create2 = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/vault/perihelion/${VAULT_B}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${TOKEN_B}`,
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.99",
+        },
+        body: JSON.stringify({
+          expected_version: 0,
+          ciphertext: validCt,
+          iv: validIv,
+          encoding: "aes-gcm-hkdf-gzip-v2",
+        }),
+      }),
+      cappedEnv
+    )
+    expect(create2.status).toBe(507)
+
+    // Existing vault A can STILL update even when vault creation capacity is reached
+    const update1 = await worker.fetch(
+      new Request(`https://reading-sync.davidparker.workers.dev/v1/vault/perihelion/${VAULT_A}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${TOKEN_A}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          expected_version: 1,
+          ciphertext: validCt,
+          iv: validIv,
+          encoding: "aes-gcm-hkdf-gzip-v2",
+        }),
+      }),
+      cappedEnv
+    )
+    expect(update1.status).toBe(200)
   })
 })
